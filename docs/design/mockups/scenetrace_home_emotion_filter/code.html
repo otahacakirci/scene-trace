@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-surface": "#e1e2eb", surface: "#111319", "on-surface": "#e1e2eb", "on-secondary-container": "#432100", "surface-variant": "#32353c", "inverse-primary": "#855300", "surface-container-high": "#272a31", "error-container": "#93000a", "on-error-container": "#ffdad6", "surface-container": "#1d2026", "on-tertiary-fixed-variant": "#5c4300", "inverse-on-surface": "#2e3037", "surface-bright": "#373940", "on-primary-fixed-variant": "#653e00", "surface-container-lowest": "#0b0e14", secondary: "#ffb77d", "on-error": "#690005", "surface-container-low": "#191c22", "tertiary-fixed-dim": "#f9bd22", "secondary-fixed": "#ffdcc3", "surface-dim": "#111319", "on-tertiary-fixed": "#261a00", "on-tertiary": "#402d00", "on-primary-fixed": "#2a1700", "on-secondary-fixed-variant": "#6e3900", "on-background": "#e1e2eb", "primary-fixed-dim": "#ffb95f", "on-surface-variant": "#d8c3ad", "primary-container": "#f59e0b", "on-secondary-fixed": "#2f1500", primary: "#ffc174", "secondary-fixed-dim": "#ffb77d", "on-primary": "#472a00", "primary-fixed": "#ffddb8", "outline-variant": "#534434", "secondary-container": "#d97707", "on-primary-container": "#613b00", "on-secondary": "#4d2600", background: "#111319", "tertiary-container": "#e0a800", error: "#ffb4ab", "surface-container-highest": "#32353c", "surface-tint": "#ffb95f", outline: "#a08e7a", "on-tertiary-container": "#584000", "tertiary-fixed": "#ffdf9f", tertiary: "#ffc32d"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"margin-mobile": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-2xl": "3rem", gutter: "1rem", margin: "1.5rem", "gutter-mobile": "0.75rem", "space-sm": "0.5rem"}, fontFamily: {"headline-md": ["Space Grotesk"], "headline-lg": ["Space Grotesk"], "body-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-xl": ["Space Grotesk"], "headline-lg-mobile": ["Space Grotesk"], "headline-sm": ["Space Grotesk"], "body-sm": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Space Grotesk"], "label-md": ["Plus Jakarta Sans"], "label-timecode": ["Space Grotesk"], "label-sm": ["Space Grotesk"], headline: ["Space Grotesk"], display: ["Space Grotesk"], body: ["Plus Jakarta Sans"], label: ["Space Grotesk"]}, fontSize: {"headline-md": ["20px", {lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-lg": ["30px", {lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "600"}], "body-md": ["14px", {lineHeight: "22px", letterSpacing: "0em", fontWeight: "400"}], "body-lg": ["16px", {lineHeight: "24px", letterSpacing: "0em", fontWeight: "400"}], "headline-xl": ["36px", {lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "700"}], "headline-lg-mobile": ["24px", {lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-sm": ["18px", {lineHeight: "24px", letterSpacing: "0em", fontWeight: "500"}], "body-sm": ["12px", {lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "400"}], "headline-xl-mobile": ["28px", {lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700"}], "label-md": ["13px", {lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600"}], "label-timecode": ["13px", {lineHeight: "16px", letterSpacing: "0.08em", fontWeight: "600"}], "label-sm": ["11px", {lineHeight: "14px", letterSpacing: "0.05em", fontWeight: "500"}]}}}}</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#111319;color:#e2e2eb;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;min-height:100vh;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="SceneTrace Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrB9PKQvl9a366HTUpyOfTeekvgWrBO-9AOy_b0CmeSpGoa0jPMdqPFj-WC5-F14ROSCTIR0Sf28qrJcIC4IBZA9yDW8kj3AkRolbTIBlhsE4RAt5ZgM4rn2WFUpN6cgLjHRl4paMf1Afc1D94UrHoq_JD6HntzZFrjcdIYHq5DORkYO8WkKrgmhhyDzpYxBcnMOfVQlDAMz1D0RLh9ViwI-pk9LAMNnqkirliAbLWuKTw"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-none">SceneTrace</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-widest mt-0.5">Journal</span></div></div><div class="flex items-center gap-space-sm"><button aria-label="Profile" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.25)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Interactive Sticky Discovery Header & Search Area -->
+<section class="w-full px-margin-mobile pt-space-xs pb-space-sm flex flex-col gap-space-sm">
+<!-- Search Bar & Quick Filters -->
+<div class="flex items-center gap-space-sm w-full">
+<div class="relative flex-1 flex items-center bg-surface-container rounded-xl shadow-md transition-all focus-within:shadow-[0_0_18px_rgba(245,158,11,0.2)] focus-within:bg-surface-container-high">
+<span class="material-symbols-outlined text-outline absolute left-3 pointer-events-none text-[20px]">search</span>
+<input class="w-full bg-transparent pl-10 pr-3 py-3 text-on-surface placeholder:text-outline text-body-md font-body-md focus:outline-none" id="scene-search" placeholder="Search scenes, directors, lines, or movies..." type="search"/>
+</div>
+<button aria-label="Filter &amp; Sort Options" class="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-xl bg-surface-container hover:bg-surface-container-high active:scale-95 text-on-surface-variant transition-all shadow-sm">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<!-- Emotion Carousel Strip -->
+<div class="w-full -mx-margin-mobile px-margin-mobile flex items-center gap-space-xs overflow-x-auto no-scrollbar py-1 scroll-smooth">
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        All
+      </button>
+<!-- Active Filter Pill with Radiant Warm Glow -->
+<button class="flex-shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-full text-label-md font-label-md bg-primary-container text-on-primary-container shadow-[0_0_16px_rgba(245,158,11,0.4)] transition-all scale-100">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">mood_bad</span>
+<span>Melancholic</span>
+<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-on-primary-container/20 text-on-primary-container text-label-sm font-label-sm">14</span>
+</button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Inspiring
+      </button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Tense
+      </button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Nostalgic
+      </button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Mind-blowing
+      </button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Poetic
+      </button>
+<button class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95">
+        Euphoric
+      </button>
+</div>
+<!-- Filter Meta Context & Sorter -->
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container shadow-[0_0_6px_rgba(245,158,11,0.6)]"></span>
+<span class="text-on-surface-variant">Filtered by <strong class="text-primary font-medium">Melancholic</strong></span>
+<span>•</span>
+<span>14 scene logs</span>
+</div>
+<button class="flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors py-0.5">
+<span>Sort: Recent</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Feed of Movie Scene Cards -->
+<section class="w-full px-margin-mobile flex flex-col gap-space-lg pt-space-xs pb-space-2xl">
+<!-- CARD 1: Blade Runner 2049 -->
+<article class="w-full flex flex-col bg-surface-container rounded-xl overflow-hidden shadow-xl transition-transform active:scale-[0.995]">
+<!-- Media Frame (16:9) with Overlays -->
+<div class="relative w-full aspect-video bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Cinematic still from Blade Runner 2049 showing Officer K collapsed calmly on brutalist snow-covered steps. Heavy synthetic snowfall blankets the atmospheric concrete steps at dusk, contrasting glowing amber holographic marquees in the background with icy cobalt rain puddles. Moody, neo-noir film grain texture, high cinematic contrast, wide anamorphic frame." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz4n_t3Pn-pSnkWN_R7JLHOlvGtY4OtIwGCSl04k9VHZPYvd7k4iYqBamtoFeES88B2_sAt9WMRlae8EJPcElAHp04WAiRaEvYNgEwkTFh7WBVlBb6ffGNxURRl60AyLUBoU_yfEhr86td5hHKshHs7aLzlPiGcefZARuAvSFj8jUWu89ZY_Xo5jSqa-b8dcyFufQgBMs3CRNsTgZiPdkPJV21GJtmn3kYFP6Qvxef"/>
+<!-- Vignette & Projection Shimmer -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent pointer-events-none"></div>
+<!-- Film Meta / Frame Stamp Pills -->
+<div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 backdrop-blur-md text-label-sm font-label-sm text-on-surface tracking-wider uppercase shadow-md">
+            2.39 : 1 • 35mm
+          </span>
+<!-- SMPTE Timecode Badge -->
+<div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary shadow-[0_0_12px_rgba(245,158,11,0.35)]">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-label-timecode text-label-timecode">01:42:18</span>
+</div>
+</div>
+<!-- Curated Motif Badge -->
+<div class="absolute bottom-3 left-3 pointer-events-none">
+<span class="px-2.5 py-1 rounded bg-surface-container-highest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">water_drop</span>
+            Tears in Rain Tribute
+          </span>
+</div>
+</div>
+<!-- Card Body Content -->
+<div class="p-space-md flex flex-col gap-space-sm">
+<!-- Film Header -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Blade Runner 2049</h2>
+<p class="font-body-sm text-body-sm text-outline">Denis Villeneuve • 2017</p>
+</div>
+<button aria-label="Scene Options" class="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<!-- Scene Description -->
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          K sits in the falling synthetic snow on the steps as his systems decelerate, finding quiet grace in mortality.
+        </p>
+<!-- Emotion & Motif Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold">
+            Melancholic • Primary
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Poetic
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Cyberpunk Solitude
+          </span>
+</div>
+<!-- Personal Journal Quote Snippet -->
+<div class="relative mt-1 p-3 rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm text-primary">
+<span class="material-symbols-outlined text-[14px]">edit_note</span>
+<span>Director's Journal Log</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic leading-relaxed">
+            “The contrast of the amber holographic glow against cold snow... Hans Zimmer's synth swell here is devastatingly quiet.”
+          </p>
+</div>
+<!-- Card Interactive Footer -->
+<div class="flex items-center justify-between pt-2 text-outline">
+<div class="flex items-center gap-1.5 px-2 py-1 rounded bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-primary text-[15px]">graphic_eq</span>
+<span class="truncate max-w-[140px]">Tears in Rain - Synth</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Audio Marker" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+</button>
+<button aria-label="Comments" class="flex items-center gap-1 text-label-sm font-label-sm hover:text-on-surface transition-colors px-1 py-1">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+<span>3</span>
+</button>
+<button aria-label="Favorite Scene" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 2: In the Mood for Love -->
+<article class="w-full flex flex-col bg-surface-container rounded-xl overflow-hidden shadow-xl transition-transform active:scale-[0.995]">
+<!-- Media Frame (16:9) -->
+<div class="relative w-full aspect-video bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Cinematic still from In the Mood for Love directed by Wong Kar-wai. Wet Hong Kong night staircase illuminated by saturated emerald teal street lamps and rich crimson red dress pattern. Slow-motion atmospheric monsoon rain droplets, hazy cigarette smoke drifting in warm air, tender melancholic romantic tension, vintage retro Hong Kong 1962 aesthetics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuVWDN40a3nlxbEXT7A8W2Yx1EdHA96ifYc9nJcYk21FLdMnRWchhXtOfU1IGtPoEEFH9K172_gSC_Q4Dxs2G8LmjP5MSvOUxN-rgHKlOH2AReDrHVFV2kn0jGw1PbmOVIgCs3Ci4osj0Y1S504K4aCKa1n3-zX-g8HDJJtWX1g7SBhpZ9zq-FPFC9JXw3EmfWHcTfpcbTJ5LElEx56d2nxxGkyQqfBP60ACquEnKl"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent pointer-events-none"></div>
+<!-- Frame Badges -->
+<div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 backdrop-blur-md text-label-sm font-label-sm text-on-surface tracking-wider uppercase shadow-md">
+            1.66 : 1 • Arriflex
+          </span>
+<!-- Timecode Pill -->
+<div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary shadow-[0_0_12px_rgba(245,158,11,0.35)]">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-label-timecode text-label-timecode">00:38:42</span>
+</div>
+</div>
+<div class="absolute bottom-3 left-3 pointer-events-none">
+<span class="px-2.5 py-1 rounded bg-surface-container-highest/90 backdrop-blur-sm text-secondary font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">slow_motion_video</span>
+            Step-Printing Slow Mo
+          </span>
+</div>
+</div>
+<!-- Card Body Content -->
+<div class="p-space-md flex flex-col gap-space-sm">
+<!-- Film Header -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">In the Mood for Love</h2>
+<p class="font-body-sm text-body-sm text-outline">Wong Kar-wai • 2000</p>
+</div>
+<button aria-label="Scene Options" class="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<!-- Scene Title & Narrative -->
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          The noodle stall stairway encounter — lingering glances through smoke and relentless monsoon rain.
+        </p>
+<!-- Emotion Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold">
+            Melancholic • Primary
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Unspoken Longing
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Nostalgic
+          </span>
+</div>
+<!-- Personal Journal Snippet -->
+<div class="relative mt-1 p-3 rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm text-secondary">
+<span class="material-symbols-outlined text-[14px]">auto_stories</span>
+<span>Curator Observation</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic leading-relaxed">
+            “Yumeji's Theme playing in waltz tempo. They pass each other without turning, yet every centimeter speaks volumes.”
+          </p>
+</div>
+<!-- Card Footer -->
+<div class="flex items-center justify-between pt-2 text-outline">
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-outline">
+<span class="material-symbols-outlined text-[16px]">sticky_note_2</span>
+<span>2 attached frame studies</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Share Scene" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button aria-label="Bookmark" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button aria-label="Favorite Scene" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high transition-colors text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 3: Arrival -->
+<article class="w-full flex flex-col bg-surface-container rounded-xl overflow-hidden shadow-xl transition-transform active:scale-[0.995]">
+<!-- Media Frame (16:9) -->
+<div class="relative w-full aspect-video bg-surface-container-lowest overflow-hidden">
+<img class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700" data-alt="Cinematic still from Arrival showing Dr. Louise Banks standing at a glass panoramic lakeside window at dusk, looking out over mist-veiled quiet Montana hills. Warm incandescent interior reading light reflections mingle with fading cold twilight blue exterior. Emotional, poignant, intellectual melancholy, soft cinematic depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJRqQu_DwXj050jCR2M3Dgh5sPl-gEXOLB5Ln4eHha4pN74J1byNm14QaxyPXxYfe9r4WIOAqKkh3acOHXmXxnX5N-I2zVFTOsOb4TLZ30ay1HEN5nE7JcilcJAf2sUQ41iqMEUIAqUpHY3i5x4ifdEQKepxxk2KCoXAgr-D2rsWkZrDy876NRFJJy8NO2DVrjOsYofkG4fd7wrIsGzc6sHqYIjLkBo8eUwnB6uyTP"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent pointer-events-none"></div>
+<!-- Frame Badges -->
+<div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-lowest/80 backdrop-blur-md text-label-sm font-label-sm text-on-surface tracking-wider uppercase shadow-md">
+            2.35 : 1 • Alexa 65
+          </span>
+<!-- Timecode Pill -->
+<div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary shadow-[0_0_12px_rgba(245,158,11,0.35)]">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-label-timecode text-label-timecode">01:52:05</span>
+</div>
+</div>
+<div class="absolute bottom-3 left-3 pointer-events-none">
+<span class="px-2.5 py-1 rounded bg-surface-container-highest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">all_inclusive</span>
+            Non-linear Memory
+          </span>
+</div>
+</div>
+<!-- Card Body Content -->
+<div class="p-space-md flex flex-col gap-space-sm">
+<!-- Film Header -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Arrival</h2>
+<p class="font-body-sm text-body-sm text-outline">Denis Villeneuve • 2016</p>
+</div>
+<button aria-label="Scene Options" class="w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<!-- Scene Title & Narrative -->
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          Louise chooses the timeline knowing all the pain and beauty ahead, embracing Hannah's memory before it begins.
+        </p>
+<!-- Emotion Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold">
+            Melancholic • Primary
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Bittersweet
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Mind-blowing
+          </span>
+</div>
+<!-- Personal Journal Snippet -->
+<div class="relative mt-1 p-3 rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm text-primary">
+<span class="material-symbols-outlined text-[14px]">format_quote</span>
+<span>Philosophical Take</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic leading-relaxed">
+            “Accepting grief as an inseparable facet of profound love. Max Richter's 'On the Nature of Daylight' matches the montage flawlessly.”
+          </p>
+</div>
+<!-- Card Footer Quick Actions -->
+<div class="flex items-center justify-between pt-2 text-outline">
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-sm font-label-sm transition-colors">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy Quote</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-sm font-label-sm transition-colors">
+<span class="material-symbols-outlined text-[14px]">audiotrack</span>
+<span>Audio Cue</span>
+</button>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Favorite Scene" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">favorite_border</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Floating Action Button (FAB) for Logging a Scene -->
+<div class="fixed bottom-20 right-4 z-40">
+<button aria-label="Log New Cinematic Scene" class="group relative flex items-center justify-center w-14 h-14 rounded-full bg-primary-container text-on-primary-container shadow-[0_4px_24px_rgba(245,158,11,0.5),inset_0_1px_0_rgba(255,255,255,0.4)] active:scale-95 transition-all" id="btn-log-scene">
+<span class="material-symbols-outlined text-[28px] group-hover:rotate-90 transition-transform duration-300">add</span>
+<!-- Subtle Pulsing Warm Halo -->
+<span class="absolute -inset-1 rounded-full bg-primary/20 -z-10 animate-ping opacity-60"></span>
+</button>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for emotion filtering and heart toggling
+  document.addEventListener('DOMContentLoaded', () => {
+    // Like button toggle micro-interaction
+    const likeButtons = document.querySelectorAll('button[aria-label="Favorite Scene"]');
+    likeButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) {
+          const isFilled = icon.style.fontVariationSettings?.includes("'FILL' 1");
+          if (isFilled) {
+            icon.style.fontVariationSettings = "'FILL' 0";
+            icon.textContent = 'favorite_border';
+            btn.classList.remove('text-primary');
+            btn.classList.add('text-outline');
+          } else {
+            icon.style.fontVariationSettings = "'FILL' 1";
+            icon.textContent = 'favorite';
+            btn.classList.add('text-primary');
+            btn.classList.remove('text-outline');
+          }
+        }
+      });
+    });
+
+    // Emotion strip interactive selection state
+    const emotionButtons = document.querySelectorAll('.overflow-x-auto button');
+    emotionButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        emotionButtons.forEach(b => {
+          b.className = "flex-shrink-0 px-3.5 py-1.5 rounded-full text-label-md font-label-md bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-95";
+        });
+        btn.className = "flex-shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-full text-label-md font-label-md bg-primary-container text-on-primary-container shadow-[0_0_16px_rgba(245,158,11,0.4)] transition-all scale-100";
+      });
+    });
+  });
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.6)]" data-active-classes="text-primary [filter:drop-shadow(0_0_10px_rgba(245,158,11,0.45))]"><div class="flex justify-around items-center h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center gap-space-xs min-w-[64px] min-h-[44px] transition-colors text-primary [filter:drop-shadow(0_0_10px_rgba(245,158,11,0.45))]" data-path="journal" href="#"><span class="material-symbols-outlined text-[24px]">movie</span><span class="font-label-sm text-label-sm tracking-wider uppercase">Journal</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[64px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="explore" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="font-label-sm text-label-sm tracking-wider uppercase">Explore</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[64px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="collections" href="#"><span class="material-symbols-outlined text-[24px]">video_library</span><span class="font-label-sm text-label-sm tracking-wider uppercase">Collections</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[64px] min-h-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="font-label-sm text-label-sm tracking-wider uppercase">Profile</span></a></div></nav></body></html>

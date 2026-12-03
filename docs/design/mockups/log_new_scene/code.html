@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-surface": "#e1e2eb", surface: "#111319", "on-surface": "#e1e2eb", "on-secondary-container": "#432100", "surface-variant": "#32353c", "inverse-primary": "#855300", "surface-container-high": "#272a31", "error-container": "#93000a", "on-error-container": "#ffdad6", "surface-container": "#1d2026", "on-tertiary-fixed-variant": "#5c4300", "inverse-on-surface": "#2e3037", "surface-bright": "#373940", "on-primary-fixed-variant": "#653e00", "surface-container-lowest": "#0b0e14", secondary: "#ffb77d", "on-error": "#690005", "surface-container-low": "#191c22", "tertiary-fixed-dim": "#f9bd22", "secondary-fixed": "#ffdcc3", "surface-dim": "#111319", "on-tertiary-fixed": "#261a00", "on-tertiary": "#402d00", "on-primary-fixed": "#2a1700", "on-secondary-fixed-variant": "#6e3900", "on-background": "#e1e2eb", "primary-fixed-dim": "#ffb95f", "on-surface-variant": "#d8c3ad", "primary-container": "#f59e0b", "on-secondary-fixed": "#2f1500", primary: "#ffc174", "secondary-fixed-dim": "#ffb77d", "on-primary": "#472a00", "primary-fixed": "#ffddb8", "outline-variant": "#534434", "secondary-container": "#d97707", "on-primary-container": "#613b00", "on-secondary": "#4d2600", background: "#111319", "tertiary-container": "#e0a800", error: "#ffb4ab", "surface-container-highest": "#32353c", "surface-tint": "#ffb95f", outline: "#a08e7a", "on-tertiary-container": "#584000", "tertiary-fixed": "#ffdf9f", tertiary: "#ffc32d"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"margin-mobile": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-2xl": "3rem", gutter: "1rem", margin: "1.5rem", "gutter-mobile": "0.75rem", "space-sm": "0.5rem"}, fontFamily: {"headline-md": ["Space Grotesk"], "headline-lg": ["Space Grotesk"], "body-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-xl": ["Space Grotesk"], "headline-lg-mobile": ["Space Grotesk"], "headline-sm": ["Space Grotesk"], "body-sm": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Space Grotesk"], "label-md": ["Plus Jakarta Sans"], "label-timecode": ["Space Grotesk"], "label-sm": ["Space Grotesk"], headline: ["Space Grotesk"], display: ["Space Grotesk"], body: ["Plus Jakarta Sans"], label: ["Space Grotesk"]}, fontSize: {"headline-md": ["20px", {lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-lg": ["30px", {lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "600"}], "body-md": ["14px", {lineHeight: "22px", letterSpacing: "0em", fontWeight: "400"}], "body-lg": ["16px", {lineHeight: "24px", letterSpacing: "0em", fontWeight: "400"}], "headline-xl": ["36px", {lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "700"}], "headline-lg-mobile": ["24px", {lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-sm": ["18px", {lineHeight: "24px", letterSpacing: "0em", fontWeight: "500"}], "body-sm": ["12px", {lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "400"}], "headline-xl-mobile": ["28px", {lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700"}], "label-md": ["13px", {lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600"}], "label-timecode": ["13px", {lineHeight: "16px", letterSpacing: "0.08em", fontWeight: "600"}], "label-sm": ["11px", {lineHeight: "14px", letterSpacing: "0.05em", fontWeight: "500"}]}}}}</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#111319;color:#e2e2eb;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;min-height:100vh;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><button aria-label="Cancel" class="h-11 px-3 -ml-3 flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface rounded-full transition-colors"><span class="material-symbols-outlined text-[20px]">close</span><span class="font-label-md text-label-md">Cancel</span></button><div class="flex flex-col items-center justify-center"><h1 class="font-headline-sm text-headline-sm tracking-tight text-on-surface leading-tight">Log Scene</h1><div class="flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.5)]"></span><span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Draft</span></div></div><div class="flex items-center justify-end w-[72px]"><button aria-label="Options" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">more_vert</span></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full px-margin-mobile pb-space-2xl gap-space-lg">
+<!-- Subtle Cinematic Atmospheric Intro -->
+<div class="flex flex-col gap-1 pt-1">
+<p class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Capture before it fades</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Archiving visual sequences, emotional resonance &amp; cinematic memory.</p>
+</div>
+<!-- Section 1: Selected Movie Context Card -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Feature Film</span>
+<button class="flex items-center gap-1 text-primary hover:text-primary-fixed transition-colors font-label-sm text-label-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">swap_horiz</span>
+<span>Change</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-xl p-3 shadow-md flex items-center gap-3">
+<div class="relative w-14 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-highest shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Cinematic movie poster for Neon Echo featuring a lone silhouette with an umbrella walking down a rain-drenched cyberpunk alleyway bathed in deep crimson and cyan neon reflections with high skyscrapers shrouded in dark mist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4iGolw2Dca3P7mW5gCbreYNsTJLJOUE_yXZRMrVHdMLR1IM-V3txzey9vp3LunVwoFP-pyR4hMpTKWSnC3qmEpZA1AKTEP65ShMhZsmQtmdgjzE4FVHkyNnOpumw836MuBQwIMEws9c3SfVvl6HOpK0J6lmna4B7RUp3egtACpoYZT_hrBnc0KkWrioxhAvPJ4KmxUdgNHS_GacSh0k47irsFiwtOlS7dh1BwxSP_"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-transparent"></div>
+<span class="absolute bottom-1 left-1 material-symbols-outlined text-primary text-[12px]">movie</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1 gap-1">
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-label-sm uppercase tracking-wider">4K HDR</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• 2h 24m</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Neon Echo (2024)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Dir. Elara Vance • D.P. Caleb Vance</p>
+</div>
+<div class="flex items-center pr-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+</section>
+<!-- Section 2: Precise Timecode Segment Picker -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">SMPTE Exact Timecode</label>
+<button class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors font-label-timecode text-label-sm" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span>CURRENT PLAYHEAD</span>
+</button>
+</div>
+<!-- Timecode Box -->
+<div class="bg-surface-container rounded-xl p-space-md shadow-lg flex flex-col gap-3">
+<div class="flex items-center justify-center gap-2">
+<!-- Hour Segment -->
+<div class="flex flex-col items-center">
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('hh', 1)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+</button>
+<div class="w-16 h-14 bg-surface-container-lowest rounded-lg flex items-center justify-center shadow-inner">
+<span class="font-label-timecode text-[28px] text-primary tracking-widest font-bold" id="tc-hh">01</span>
+</div>
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('hh', -1)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+<span class="font-label-sm text-[10px] text-on-surface-variant tracking-wider uppercase mt-1">HR</span>
+</div>
+<span class="font-headline-lg text-primary/60 self-center -mt-6 font-bold">:</span>
+<!-- Minute Segment -->
+<div class="flex flex-col items-center">
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('mm', 1)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+</button>
+<div class="w-16 h-14 bg-surface-container-lowest rounded-lg flex items-center justify-center shadow-inner">
+<span class="font-label-timecode text-[28px] text-primary tracking-widest font-bold" id="tc-mm">42</span>
+</div>
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('mm', -1)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+<span class="font-label-sm text-[10px] text-on-surface-variant tracking-wider uppercase mt-1">MIN</span>
+</div>
+<span class="font-headline-lg text-primary/60 self-center -mt-6 font-bold">:</span>
+<!-- Second Segment -->
+<div class="flex flex-col items-center">
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('ss', 5)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+</button>
+<div class="w-16 h-14 bg-surface-container-lowest rounded-lg flex items-center justify-center shadow-inner">
+<span class="font-label-timecode text-[28px] text-primary tracking-widest font-bold" id="tc-ss">18</span>
+</div>
+<button class="w-8 h-6 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" onclick="adjustTime('ss', -5)" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+<span class="font-label-sm text-[10px] text-on-surface-variant tracking-wider uppercase mt-1">SEC</span>
+</div>
+</div>
+<!-- Quick Nudge Bar -->
+<div class="flex items-center justify-between pt-1 gap-2">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-timecode text-label-sm text-center transition-colors" onclick="adjustTime('ss', -10)" type="button">
+          -10s
+        </button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-timecode text-label-sm text-center transition-colors" onclick="adjustTime('ss', -1)" type="button">
+          -1s
+        </button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-timecode text-label-sm text-center transition-colors" onclick="adjustTime('ss', 1)" type="button">
+          +1s
+        </button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface font-label-timecode text-label-sm text-center transition-colors" onclick="adjustTime('ss', 10)" type="button">
+          +10s
+        </button>
+</div>
+</div>
+</section>
+<!-- Section 3: Scene Synopsis / Focal Action -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="scene-synopsis">Scene Synopsis</label>
+<span class="font-label-timecode text-label-sm text-on-surface-variant" id="char-count">88/200</span>
+</div>
+<div class="relative bg-surface-container rounded-xl overflow-hidden shadow-sm">
+<textarea class="w-full bg-transparent px-space-md py-3 text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none resize-none" id="scene-synopsis" maxlength="200" oninput="updateCharCount(this)" placeholder="Briefly anchor the sequence action..." rows="2">The protagonist pauses beneath flickering red neon signage, rain cascading off the umbrella rim.</textarea>
+</div>
+</section>
+<!-- Section 4: Mood & Emotional Resonance Badges -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Resonance &amp; Mood</label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Select all felt</span>
+</div>
+<div class="flex flex-wrap gap-2 pt-0.5" id="mood-tags-container">
+<!-- Active: Goosebumps -->
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container-highest text-secondary shadow-sm transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md">Goosebumps</span>
+</button>
+<!-- Active: Melancholic -->
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-primary text-on-primary font-semibold shadow-md transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+<span class="font-label-md text-label-md">Melancholic</span>
+</button>
+<!-- Active: Heartbreaking -->
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container-highest text-error shadow-sm transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md">Heartbreaking</span>
+</button>
+<!-- Inactive Moods -->
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="font-label-md text-label-md">Shocking</span>
+</button>
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="font-label-md text-label-md">Nostalgic</span>
+</button>
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="font-label-md text-label-md">Tense</span>
+</button>
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="font-label-md text-label-md">Mind-blowing</span>
+</button>
+<button class="mood-tag px-3 py-1.5 rounded-full flex items-center gap-1.5 bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-left" onclick="toggleMood(this)" type="button">
+<span class="font-label-md text-label-md">Bittersweet</span>
+</button>
+<!-- Custom Mood Button -->
+<button class="px-2.5 py-1.5 rounded-full flex items-center gap-1 bg-surface-container-high text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span class="font-label-md text-label-md">Tag</span>
+</button>
+</div>
+</section>
+<!-- Section 5: Cinephile Notes & Metadata Journal Entry -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="personal-notes">Cinematography &amp; Notes</label>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">auto_awesome</span>
+<span>Journal Mode</span>
+</span>
+</div>
+<div class="bg-surface-container rounded-xl overflow-hidden shadow-lg flex flex-col">
+<textarea class="w-full bg-transparent p-space-md text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none resize-none leading-relaxed" id="personal-notes" placeholder="Record the lens choice, sound design impact, lighting setup, or emotional punch..." rows="5">The contrast between the warm holographic amber glow and the freezing rain hits hard. Low-frequency synth pads swell as the camera slowly pulls backward down the neon corridor, framing solitary vulnerability.</textarea>
+<!-- Formatting & Cinephile Micro-Tools Toolbar -->
+<div class="bg-surface-container-high px-3 py-2 flex items-center justify-between">
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors" onclick="insertSnippet('“ ', ' ”')" title="Add Quote" type="button">
+<span class="material-symbols-outlined text-[18px]">format_quote</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors" onclick="insertSnippet('[Audio Cue: ', ']')" title="Audio Cue" type="button">
+<span class="material-symbols-outlined text-[18px]">graphic_eq</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors" onclick="insertSnippet('[2.39:1 Anamorphic] ', '')" title="Aspect Ratio Note" type="button">
+<span class="material-symbols-outlined text-[18px]">aspect_ratio</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors" onclick="insertSnippet('Director Note: ', '')" title="Director Cue" type="button">
+<span class="material-symbols-outlined text-[18px]">movie_edit</span>
+</button>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">mic</span>
+<span class="font-label-sm text-label-sm">Audio Log</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Action Footer -->
+<div class="flex flex-col gap-3 pt-2">
+<button class="w-full h-12 rounded-lg bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-[0_4px_24px_rgba(245,158,11,0.3)] hover:brightness-105 active:scale-[0.99] transition-all" id="save-scene-btn" onclick="handleSave()" type="button">
+<span class="material-symbols-outlined text-[20px]">bookmark_add</span>
+<span>Log Scene to Archive</span>
+</button>
+<div class="flex items-center gap-3">
+<button class="flex-1 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">draft</span>
+<span>Save Draft</span>
+</button>
+<button class="flex-1 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Preview Card</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  function adjustTime(unit, amount) {
+    const el = document.getElementById('tc-' + unit);
+    if (!el) return;
+    let val = parseInt(el.textContent, 10) || 0;
+    val += amount;
+    if (unit === 'hh') {
+      if (val < 0) val = 0;
+      if (val > 23) val = 23;
+    } else {
+      if (val < 0) val = 59;
+      if (val > 59) val = 0;
+    }
+    el.textContent = String(val).padStart(2, '0');
+  }
+
+  function updateCharCount(textarea) {
+    const countEl = document.getElementById('char-count');
+    if (countEl) {
+      countEl.textContent = textarea.value.length + '/200';
+    }
+  }
+
+  function toggleMood(btn) {
+    const isSelected = btn.classList.contains('bg-primary');
+    if (isSelected) {
+      btn.classList.remove('bg-primary', 'text-on-primary', 'font-semibold', 'shadow-md');
+      btn.classList.add('bg-surface-container', 'text-on-surface-variant');
+      const dot = btn.querySelector('span.w-1\\.5');
+      if (dot) dot.remove();
+    } else {
+      btn.classList.remove('bg-surface-container', 'text-on-surface-variant', 'bg-surface-container-highest', 'text-secondary', 'text-error');
+      btn.classList.add('bg-primary', 'text-on-primary', 'font-semibold', 'shadow-md');
+      if (!btn.querySelector('span.w-1\\.5')) {
+        const dot = document.createElement('span');
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-on-primary';
+        btn.insertBefore(dot, btn.firstChild);
+      }
+    }
+  }
+
+  function insertSnippet(start, end) {
+    const area = document.getElementById('personal-notes');
+    if (!area) return;
+    const s = area.selectionStart;
+    const e = area.selectionEnd;
+    const text = area.value;
+    area.value = text.substring(0, s) + start + text.substring(s, e) + end + text.substring(e);
+    area.focus();
+    area.setSelectionRange(s + start.length, e + start.length);
+  }
+
+  function handleSave() {
+    const btn = document.getElementById('save-scene-btn');
+    if (!btn) return;
+    const originalContent = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">refresh</span><span>Archiving...</span>';
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Archived!</span>';
+      setTimeout(() => {
+        btn.innerHTML = originalContent;
+      }, 1600);
+    }, 600);
+  }
+</script></main></body></html>
