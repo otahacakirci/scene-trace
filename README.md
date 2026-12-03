@@ -5,3 +5,5 @@ A private, offline-first mobile film scene journal. Log memorable moments with e
 
 
 Ferhat da burda 
+
+Claude is also here lol
