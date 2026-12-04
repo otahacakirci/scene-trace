@@ -1,0 +1,10 @@
+[33mcommit 558045ade83810e18661e72b0a83c876d92c3211[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: otahacakirci <otahacakirci@protonmail.com>
+Date:   Thu Dec 3 17:55:20 2026 +0300
+
+    docs: add Claude's note to README
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md | 4 [32m+++[m[31m-[m
+ 1 file changed, 3 insertions(+), 1 deletion(-)
