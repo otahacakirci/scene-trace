@@ -32,6 +32,9 @@ ThemeData buildSceneTraceTheme() {
     appBarTheme: const AppBarTheme(
       backgroundColor: SceneColors.background,
       foregroundColor: SceneColors.text,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      scrolledUnderElevation: 0,
       centerTitle: false,
     ),
     inputDecorationTheme: InputDecorationTheme(
