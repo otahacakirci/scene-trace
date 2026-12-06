@@ -1,0 +1,203 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:scene_trace/src/data/models.dart';
+import 'package:scene_trace/src/data/scene_repository.dart';
+import 'package:scene_trace/src/explore_screen.dart';
+
+class ExploreStore extends Fake implements SceneStore {
+  ExploreStore(this.summaries, this.scenes);
+
+  final List<FilmSummary> summaries;
+  List<JournalScene> scenes;
+  bool favorite = false;
+
+  @override
+  Future<List<FilmSummary>> filmSummaries() async => summaries;
+
+  @override
+  Future<Film?> filmById(int id) async {
+    for (final item in summaries) {
+      if (item.film.id == id) return item.film;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<JournalScene>> scenesForFilm(int filmId) async =>
+      scenes.where((item) => item.film.id == filmId).toList();
+
+  @override
+  Future<List<EmotionTag>> tags() async => [];
+
+  @override
+  Future<int> addScene({
+    required int filmId,
+    required String timecode,
+    required String synopsis,
+    required String notes,
+    required Set<int> tagIds,
+    int? primaryTagId,
+    bool isFavourite = false,
+    bool isDraft = false,
+    String? imagePath,
+  }) async {
+    final film = (await filmById(filmId))!;
+    final id = scenes.length + 1;
+    scenes.add(
+      JournalScene(
+        scene: SceneEntry(
+          id: id,
+          filmId: filmId,
+          timecode: timecode,
+          synopsis: synopsis,
+          notes: notes,
+          primaryTagId: primaryTagId,
+          isFavourite: isFavourite,
+          isDraft: isDraft,
+          createdAt: DateTime(2026),
+          imagePath: imagePath,
+          isDemo: false,
+          seedKey: null,
+        ),
+        film: film,
+        tags: [],
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<SceneEntry?> sceneById(int id) async {
+    for (final item in scenes) {
+      if (item.scene.id == id) return item.scene;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<EmotionTag>> tagsForScene(int sceneId) async => [];
+
+  @override
+  Future<void> setFavourite(int id, bool value) async {
+    favorite = value;
+  }
+}
+
+FilmSummary summary(int id, String title, String director, int year) =>
+    FilmSummary(
+      film: Film(
+        id: id,
+        title: title,
+        director: director,
+        year: year,
+        runtimeMinutes: 120,
+        format: null,
+        poster: 'assets/images/posters/placeholder_poster.png',
+        seedKey: null,
+      ),
+      sceneCount: id == 1 ? 1 : 0,
+      draftCount: 0,
+    );
+
+void main() {
+  testWidgets('Explore filters by title or director and sorts by year', (
+    tester,
+  ) async {
+    final store = ExploreStore([
+      summary(1, 'Alpha', 'Jane Doe', 2010),
+      summary(2, 'Beta', 'John Smith', 2020),
+      summary(3, 'Gamma', 'Jane Doe', 2000),
+    ], []);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ExploreScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('3 films'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('explore-search')), 'jane');
+    await tester.pumpAndSettle();
+    expect(find.text('2 films'), findsOneWidget);
+    expect(find.text('Beta'), findsNothing);
+    await tester.enterText(find.byKey(const Key('explore-search')), 'zzzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No films match your search.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('explore-search')), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('explore-sort')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Year: newest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort: Newest ▾'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Film detail opens the existing Scene Details screen', (
+    tester,
+  ) async {
+    final film = summary(1, 'Alpha', 'Jane Doe', 2010).film;
+    final scene = SceneEntry(
+      id: 7,
+      filmId: 1,
+      timecode: '01:02:03',
+      synopsis: 'A memorable scene',
+      notes: '',
+      primaryTagId: null,
+      isFavourite: false,
+      isDraft: false,
+      createdAt: DateTime(2026),
+      imagePath: null,
+      isDemo: false,
+      seedKey: null,
+    );
+    final store = ExploreStore(
+      [summary(1, 'Alpha', 'Jane Doe', 2010)],
+      [JournalScene(scene: scene, film: film, tags: [])],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ExploreScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('film-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Film Details'), findsOneWidget);
+    expect(find.text('Scenes'), findsOneWidget);
+    await tester.ensureVisible(find.text('A memorable scene').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A memorable scene').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Scene Details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Empty film can log a draft with the film preselected', (
+    tester,
+  ) async {
+    final store = ExploreStore([summary(1, 'Alpha', 'Jane Doe', 2010)], []);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ExploreScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('film-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('No scenes logged for this film yet.'), findsOneWidget);
+    await tester.tap(find.text('Log a scene for this film'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Scene synopsis'),
+      'A new moment',
+    );
+    final save = find.text('Save Draft');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('Drafts'), findsOneWidget);
+    expect(find.text('A new moment'), findsOneWidget);
+    expect(store.scenes.single.scene.filmId, 1);
+  });
+}

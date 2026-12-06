@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'collections_screen.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'explore_screen.dart';
 import 'log_scene_screen.dart';
 import 'scene_card.dart';
 import 'scene_details_screen.dart';
@@ -30,6 +32,7 @@ class _JournalScreenState extends State<JournalScreen> {
   final _selectedTags = <int>{};
   Timer? _debounce;
   int _selectedTab = 0;
+  int _exploreRevision = 0;
   int _requestId = 0;
   bool _loading = true;
   String? _error;
@@ -87,7 +90,10 @@ class _JournalScreenState extends State<JournalScreen> {
         builder: (_) => LogSceneScreen(repository: widget.repository),
       ),
     );
-    if (saved == true) await _load();
+    if (saved == true) {
+      setState(() => _exploreRevision++);
+      await _load();
+    }
   }
 
   Future<void> _openDetails(JournalScene entry) async {
@@ -121,30 +127,39 @@ class _JournalScreenState extends State<JournalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'SceneTrace',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'FILM SCENE JOURNAL',
-              style: TextStyle(
-                color: SceneColors.amber,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
+      appBar: _selectedTab == 0
+          ? AppBar(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'SceneTrace',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const Text(
+                    'FILM SCENE JOURNAL',
+                    style: TextStyle(
+                      color: SceneColors.amber,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-      ),
+            )
+          : null,
       body: SafeArea(
         child: _selectedTab == 0
             ? _journalBody()
+            : _selectedTab == 1
+            ? ExploreScreen(
+                key: ValueKey(_exploreRevision),
+                repository: widget.repository,
+              )
+            : _selectedTab == 2
+            ? CollectionsScreen(repository: widget.repository)
             : Center(
                 child: Text(
                   _tabs[_selectedTab].$1,
@@ -152,13 +167,15 @@ class _JournalScreenState extends State<JournalScreen> {
                 ),
               ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openLogScene,
-        tooltip: 'Log a scene',
-        backgroundColor: SceneColors.amberStrong,
-        foregroundColor: const Color(0xFF472A00),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: _selectedTab == 0
+          ? FloatingActionButton(
+              onPressed: _openLogScene,
+              tooltip: 'Log a scene',
+              backgroundColor: SceneColors.amberStrong,
+              foregroundColor: const Color(0xFF472A00),
+              child: const Icon(Icons.add),
+            )
+          : null,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedTab,
         onTap: (index) => setState(() => _selectedTab = index),

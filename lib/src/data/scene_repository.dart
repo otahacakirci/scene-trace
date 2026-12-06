@@ -5,6 +5,8 @@ import 'seed_data.dart';
 
 abstract class SceneStore {
   Future<List<Film>> films();
+  Future<List<FilmSummary>> filmSummaries();
+  Future<List<JournalScene>> scenesForFilm(int filmId);
   Future<Film?> filmById(int id);
   Future<int> addFilm({
     required String title,
@@ -47,6 +49,14 @@ abstract class SceneStore {
   });
   Future<void> setFavourite(int id, bool value);
   Future<void> deleteScene(int id);
+  Future<List<CollectionOverview>> collectionOverviews();
+  Future<List<JournalScene>> collectionScenes(int collectionId);
+  Future<Set<int>> collectionSceneIds(int collectionId);
+  Future<int> addCollection(String name);
+  Future<void> renameCollection(int id, String name);
+  Future<void> deleteCollection(int id);
+  Future<void> addScenesToCollection(int collectionId, Set<int> sceneIds);
+  Future<void> removeSceneFromCollection(int collectionId, int sceneId);
 }
 
 class SceneRepository implements SceneStore {
@@ -59,6 +69,30 @@ class SceneRepository implements SceneStore {
     'Film',
     orderBy: 'title COLLATE NOCASE',
   )).map(Film.fromMap).toList();
+
+  @override
+  Future<List<FilmSummary>> filmSummaries() async {
+    final rows = await db.rawQuery('''
+      SELECT Film.*,
+        COUNT(CASE WHEN Scene.is_draft = 0 THEN 1 END) AS scene_count,
+        COUNT(CASE WHEN Scene.is_draft = 1 THEN 1 END) AS draft_count
+      FROM Film LEFT JOIN Scene ON Scene.film_id = Film.id
+      GROUP BY Film.id
+      ORDER BY Film.title COLLATE NOCASE, Film.id
+    ''');
+    return [
+      for (final row in rows)
+        FilmSummary(
+          film: Film.fromMap(row),
+          sceneCount: row['scene_count']! as int,
+          draftCount: row['draft_count']! as int,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<JournalScene>> scenesForFilm(int filmId) =>
+      _journal(filmId: filmId);
 
   @override
   Future<Film?> filmById(int id) async {
@@ -128,9 +162,26 @@ class SceneRepository implements SceneStore {
     String query = '',
     Set<int> tagIds = const {},
     JournalSort sort = JournalSort.recent,
+  }) => _journal(query: query, tagIds: tagIds, sort: sort);
+
+  Future<List<JournalScene>> _journal({
+    String query = '',
+    Set<int> tagIds = const {},
+    JournalSort sort = JournalSort.recent,
+    int? filmId,
+    int? collectionId,
   }) async {
     final where = <String>[];
     final args = <Object?>[];
+    if (filmId != null) {
+      where.add('Scene.film_id = ?');
+      args.add(filmId);
+    }
+    if (collectionId != null) {
+      where.add('''EXISTS (SELECT 1 FROM CollectionScene link
+        WHERE link.collection_id = ? AND link.scene_id = Scene.id)''');
+      args.add(collectionId);
+    }
     if (query.trim().isNotEmpty) {
       where.add('''(Film.title LIKE ? OR Film.director LIKE ? OR
         Scene.synopsis LIKE ? OR Scene.notes LIKE ?)''');
@@ -346,14 +397,101 @@ class SceneRepository implements SceneStore {
     orderBy: 'name COLLATE NOCASE',
   )).map(SceneCollection.fromMap).toList();
 
+  @override
+  Future<List<CollectionOverview>> collectionOverviews() async {
+    final rows = await db.rawQuery('''
+      SELECT "Collection".*,
+        COUNT(CASE WHEN Scene.is_draft = 0 THEN 1 END) AS scene_count,
+        COUNT(CASE WHEN Scene.is_draft = 1 THEN 1 END) AS draft_count,
+        (SELECT preview.image_path FROM CollectionScene cover_link
+          JOIN Scene preview ON preview.id = cover_link.scene_id
+          WHERE cover_link.collection_id = "Collection".id
+          ORDER BY preview.created_at DESC, preview.id DESC LIMIT 1
+        ) AS cover_scene_path,
+        (SELECT Film.poster FROM CollectionScene cover_link
+          JOIN Scene preview ON preview.id = cover_link.scene_id
+          JOIN Film ON Film.id = preview.film_id
+          WHERE cover_link.collection_id = "Collection".id
+          ORDER BY preview.created_at DESC, preview.id DESC LIMIT 1
+        ) AS cover_poster_path
+      FROM "Collection"
+      LEFT JOIN CollectionScene ON CollectionScene.collection_id = "Collection".id
+      LEFT JOIN Scene ON Scene.id = CollectionScene.scene_id
+      GROUP BY "Collection".id
+      ORDER BY "Collection".name COLLATE NOCASE, "Collection".id
+    ''');
+    return [
+      for (final row in rows)
+        CollectionOverview(
+          collection: SceneCollection.fromMap(row),
+          sceneCount: row['scene_count']! as int,
+          draftCount: row['draft_count']! as int,
+          coverScenePath: row['cover_scene_path'] as String?,
+          coverPosterPath: row['cover_poster_path'] as String?,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<JournalScene>> collectionScenes(int collectionId) =>
+      _journal(collectionId: collectionId);
+
+  @override
+  Future<Set<int>> collectionSceneIds(int collectionId) async => {
+    for (final row in await db.query(
+      'CollectionScene',
+      columns: ['scene_id'],
+      where: 'collection_id = ?',
+      whereArgs: [collectionId],
+    ))
+      row['scene_id']! as int,
+  };
+
+  @override
   Future<int> addCollection(String name) =>
       db.insert('Collection', {'name': name.trim(), 'is_demo': 0});
+
+  @override
+  Future<void> renameCollection(int id, String name) async {
+    final changed = await db.update(
+      'Collection',
+      {'name': name.trim()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (changed != 1) throw StateError('Collection no longer exists');
+  }
+
+  @override
+  Future<void> deleteCollection(int id) async {
+    await db.delete('Collection', where: 'id = ?', whereArgs: [id]);
+  }
 
   Future<void> addSceneToCollection(int collectionId, int sceneId) async {
     await db.insert('CollectionScene', {
       'collection_id': collectionId,
       'scene_id': sceneId,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  @override
+  Future<void> addScenesToCollection(int collectionId, Set<int> sceneIds) =>
+      db.transaction((txn) async {
+        for (final sceneId in sceneIds) {
+          await txn.insert('CollectionScene', {
+            'collection_id': collectionId,
+            'scene_id': sceneId,
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      });
+
+  @override
+  Future<void> removeSceneFromCollection(int collectionId, int sceneId) async {
+    await db.delete(
+      'CollectionScene',
+      where: 'collection_id = ? AND scene_id = ?',
+      whereArgs: [collectionId, sceneId],
+    );
   }
 
   Future<void> reseed() => db.transaction(seedDatabase);
