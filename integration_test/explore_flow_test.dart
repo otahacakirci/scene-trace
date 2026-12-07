@@ -106,11 +106,18 @@ void main() {
       await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
       expect(await repo.sceneById(sceneId), isNull);
+      final remaining = await repo.scenesForFilm(filmId);
+      final currentSummary = (await repo.filmSummaries()).singleWhere(
+        (item) => item.film.id == filmId,
+      );
+      expect(remaining, hasLength(1));
+      expect(remaining.single.scene.isDraft, isTrue);
+      expect(currentSummary.sceneCount, 0);
+      expect(currentSummary.draftCount, 1);
       expect(find.text('0 scenes'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('0 scenes'), findsOneWidget);
-      expect(find.text('1 draft'), findsOneWidget);
+      expect(find.text('0 scenes · 1 draft'), findsOneWidget);
     } finally {
       await store.close();
       await deleteDatabase(path);

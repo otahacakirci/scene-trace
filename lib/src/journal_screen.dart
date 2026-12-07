@@ -8,6 +8,7 @@ import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'explore_screen.dart';
 import 'log_scene_screen.dart';
+import 'profile_screen.dart';
 import 'scene_card.dart';
 import 'scene_details_screen.dart';
 
@@ -160,12 +161,7 @@ class _JournalScreenState extends State<JournalScreen> {
               )
             : _selectedTab == 2
             ? CollectionsScreen(repository: widget.repository)
-            : Center(
-                child: Text(
-                  _tabs[_selectedTab].$1,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
+            : ProfileScreen(repository: widget.repository),
       ),
       floatingActionButton: _selectedTab == 0
           ? FloatingActionButton(
