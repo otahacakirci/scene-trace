@@ -5,6 +5,8 @@ import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'scene_details_screen.dart';
 
+enum _ProfileSceneFilter { drafts, favorites }
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.repository});
 
@@ -18,6 +20,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   List<JournalScene> _personal = [];
   List<CollectionOverview> _collections = [];
   int _demoScenes = 0;
+  int _demoCollections = 0;
   bool _loading = true;
   bool _loaded = false;
   bool _error = false;
@@ -40,6 +43,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() {
         _personal = entries.where((entry) => !entry.scene.isDemo).toList();
         _demoScenes = entries.length - _personal.length;
+        _demoCollections = collections
+            .where((item) => item.collection.isDemo)
+            .length;
         _collections = collections
             .where((item) => !item.collection.isDemo)
             .toList();
@@ -55,13 +61,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _openScenes(String title, List<JournalScene> scenes) async {
+  Future<void> _openScenes(
+    String title,
+    List<JournalScene> scenes,
+    _ProfileSceneFilter filter,
+  ) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => _ProfileSceneList(
           title: title,
           scenes: scenes,
+          filter: filter,
           repository: widget.repository,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _openScene(JournalScene entry) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SceneDetailsScreen(
+          repository: widget.repository,
+          sceneId: entry.scene.id,
         ),
       ),
     );
@@ -88,10 +111,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final published = _personal.where((e) => !e.scene.isDraft).toList();
     final drafts = _personal.where((e) => e.scene.isDraft).toList();
-    final favorites = _personal.where((e) => e.scene.isFavourite).toList();
-    final filmCount = _personal.map((e) => e.film.id).toSet().length;
+    final favorites = published.where((e) => e.scene.isFavourite).toList();
+    final filmCount = published.map((e) => e.film.id).toSet().length;
     final tagCounts = <String, int>{};
-    for (final entry in _personal) {
+    for (final entry in published) {
       for (final tag in entry.tags) {
         tagCounts.update(tag.name, (count) => count + 1, ifAbsent: () => 1);
       }
@@ -133,41 +156,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-          const SizedBox(height: 20),
+          if (_personal.isEmpty && _collections.isEmpty)
+            const SizedBox(height: 20),
           _sectionTitle('YOUR ACTIVITY'),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _stat('Published scenes', published.length, Icons.movie_outlined),
-              _stat(
-                'Drafts',
-                drafts.length,
-                Icons.edit_note_outlined,
-                onTap: drafts.isEmpty
-                    ? null
-                    : () => _openScenes('Drafts', drafts),
-              ),
-              _stat(
-                'Films with scenes',
-                filmCount,
-                Icons.local_movies_outlined,
-              ),
-              _stat(
-                'Favorite scenes',
-                favorites.length,
-                Icons.favorite_border,
-                onTap: favorites.isEmpty
-                    ? null
-                    : () => _openScenes('Favorite scenes', favorites),
-              ),
-              _stat(
-                'Collections',
-                _collections.length,
-                Icons.video_library_outlined,
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final statWidth = (constraints.maxWidth - 10) / 2;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _stat(
+                    'Published scenes',
+                    published.length,
+                    Icons.movie_outlined,
+                    width: statWidth,
+                  ),
+                  _stat(
+                    'Drafts',
+                    drafts.length,
+                    Icons.edit_note_outlined,
+                    width: statWidth,
+                    onTap: drafts.isEmpty
+                        ? null
+                        : () => _openScenes(
+                            'Drafts',
+                            drafts,
+                            _ProfileSceneFilter.drafts,
+                          ),
+                  ),
+                  _stat(
+                    'Films with scenes',
+                    filmCount,
+                    Icons.local_movies_outlined,
+                    width: statWidth,
+                  ),
+                  _stat(
+                    'Favorite scenes',
+                    favorites.length,
+                    Icons.favorite_border,
+                    width: statWidth,
+                    onTap: favorites.isEmpty
+                        ? null
+                        : () => _openScenes(
+                            'Favorite scenes',
+                            favorites,
+                            _ProfileSceneFilter.favorites,
+                          ),
+                  ),
+                  _stat(
+                    'Collections',
+                    _collections.length,
+                    Icons.video_library_outlined,
+                    width: statWidth,
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 28),
           _sectionTitle('MOST USED EMOTIONS'),
@@ -188,11 +234,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           const SizedBox(height: 28),
           if (favorites.isNotEmpty) ...[
-            _sceneSection('Favorite scenes', favorites),
+            _sceneSection(
+              'Favorite scenes',
+              favorites,
+              _ProfileSceneFilter.favorites,
+            ),
             const SizedBox(height: 24),
           ],
           if (drafts.isNotEmpty) ...[
-            _sceneSection('Drafts', drafts),
+            _sceneSection('Drafts', drafts, _ProfileSceneFilter.drafts),
             const SizedBox(height: 24),
           ],
           _panel(
@@ -217,8 +267,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 if (_demoScenes > 0) ...[
                   const SizedBox(height: 12),
                   Text(
-                    '$_demoScenes sample scenes are available in Journal. '
-                    'They are excluded from your activity.',
+                    '$_demoScenes sample scene${_demoScenes == 1 ? '' : 's'} '
+                    '${_demoScenes == 1 ? 'is' : 'are'} available in Journal. '
+                    'Sample scenes and collections are excluded from your activity.',
+                    style: const TextStyle(color: SceneColors.muted),
+                  ),
+                ],
+                if (_demoCollections > 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_demoCollections sample collection${_demoCollections == 1 ? '' : 's'} '
+                    '${_demoCollections == 1 ? 'is' : 'are'} available in Collections.',
                     style: const TextStyle(color: SceneColors.muted),
                   ),
                 ],
@@ -250,9 +309,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     child: child,
   );
 
-  Widget _stat(String label, int count, IconData icon, {VoidCallback? onTap}) {
+  Widget _stat(
+    String label,
+    int count,
+    IconData icon, {
+    required double width,
+    VoidCallback? onTap,
+  }) {
     return SizedBox(
-      width: (MediaQuery.sizeOf(context).width - 42) / 2,
+      width: width,
       child: Semantics(
         button: onTap != null,
         child: InkWell(
@@ -263,7 +328,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: SceneColors.amber, size: 22),
+                Row(
+                  children: [
+                    Icon(icon, color: SceneColors.amber, size: 22),
+                    const Spacer(),
+                    if (onTap != null)
+                      const Icon(
+                        Icons.chevron_right,
+                        color: SceneColors.amber,
+                        size: 20,
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(
                   '$count',
@@ -282,20 +358,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _sceneSection(String title, List<JournalScene> scenes) => Column(
+  Widget _sceneSection(
+    String title,
+    List<JournalScene> scenes,
+    _ProfileSceneFilter filter,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Row(
         children: [
           Expanded(child: _sectionTitle(title.toUpperCase())),
           TextButton(
-            onPressed: () => _openScenes(title, scenes),
+            onPressed: () => _openScenes(title, scenes, filter),
             child: const Text('View all'),
           ),
         ],
       ),
       for (final entry in scenes.take(2))
-        _sceneTile(entry, () => _openScenes(title, scenes)),
+        _sceneTile(entry, () => _openScene(entry)),
     ],
   );
 }
@@ -318,10 +398,12 @@ class _ProfileSceneList extends StatefulWidget {
   const _ProfileSceneList({
     required this.title,
     required this.scenes,
+    required this.filter,
     required this.repository,
   });
   final String title;
   final List<JournalScene> scenes;
+  final _ProfileSceneFilter filter;
   final SceneStore repository;
 
   @override
@@ -341,19 +423,26 @@ class _ProfileSceneListState extends State<_ProfileSceneList> {
       ),
     );
     if (!mounted) return;
-    final all = await widget.repository.journal();
-    if (!mounted) return;
-    setState(
-      () => _scenes = all
-          .where(
-            (item) =>
-                !item.scene.isDemo &&
-                (widget.title == 'Drafts'
-                    ? item.scene.isDraft
-                    : item.scene.isFavourite),
-          )
-          .toList(),
-    );
+    try {
+      final all = await widget.repository.journal();
+      if (!mounted) return;
+      setState(
+        () => _scenes = all
+            .where(
+              (item) =>
+                  !item.scene.isDemo &&
+                  (widget.filter == _ProfileSceneFilter.drafts
+                      ? item.scene.isDraft
+                      : !item.scene.isDraft && item.scene.isFavourite),
+            )
+            .toList(),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not refresh scenes.')),
+      );
+    }
   }
 
   @override

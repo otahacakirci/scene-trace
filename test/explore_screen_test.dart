@@ -129,6 +129,47 @@ void main() {
     await tester.tap(find.text('Year: newest'));
     await tester.pumpAndSettle();
     expect(find.text('Sort: Newest ▾'), findsOneWidget);
+    final beta = tester.getTopLeft(find.byKey(const Key('film-2')));
+    final alpha = tester.getTopLeft(find.byKey(const Key('film-1')));
+    final gamma = tester.getTopLeft(find.byKey(const Key('film-3')));
+    expect(beta.dy, alpha.dy);
+    expect(beta.dx, lessThan(alpha.dx));
+    expect(alpha.dy, gamma.dy);
+    expect(alpha.dx, lessThan(gamma.dx));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Explore cards fit large text on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: Scaffold(
+            body: ExploreScreen(
+              repository: ExploreStore([
+                summary(
+                  1,
+                  'A film with a long title',
+                  'A long director name',
+                  2020,
+                ),
+                summary(2, 'Another long film title', 'Director', 2021),
+              ], []),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('film-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -196,8 +237,9 @@ void main() {
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
-    expect(find.text('Drafts'), findsOneWidget);
-    expect(find.text('A new moment'), findsOneWidget);
+    expect(find.text('Drafts'), findsNothing);
+    expect(find.text('A new moment'), findsNothing);
+    expect(find.text('No scenes logged for this film yet.'), findsOneWidget);
     expect(store.scenes.single.scene.filmId, 1);
   });
 }

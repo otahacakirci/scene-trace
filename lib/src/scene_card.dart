@@ -10,11 +10,13 @@ class SceneCard extends StatelessWidget {
     required this.entry,
     required this.onTap,
     required this.onFavorite,
+    this.footer,
   });
 
   final JournalScene entry;
   final VoidCallback onTap;
   final VoidCallback onFavorite;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +134,10 @@ class SceneCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (footer != null) ...[
+              const Divider(height: 1),
+              Align(alignment: Alignment.centerRight, child: footer!),
+            ],
           ],
         ),
       ),

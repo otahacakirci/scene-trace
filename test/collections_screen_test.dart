@@ -12,6 +12,8 @@ class CollectionStore extends Fake implements SceneStore {
   final collectionNames = <int, String>{};
   final links = <int, Set<int>>{};
   int nextCollectionId = 2;
+  bool sceneExists = true;
+  bool failOverviews = false;
 
   final film = const Film(
     id: 1,
@@ -43,29 +45,62 @@ class CollectionStore extends Fake implements SceneStore {
     tags: const [],
   );
 
+  late final draftEntry = JournalScene(
+    scene: SceneEntry(
+      id: 2,
+      filmId: 1,
+      timecode: '00:02:00',
+      synopsis: 'Draft scene',
+      notes: '',
+      primaryTagId: null,
+      isFavourite: false,
+      isDraft: true,
+      createdAt: DateTime(2026),
+      imagePath: null,
+      isDemo: false,
+      seedKey: null,
+    ),
+    film: film,
+    tags: const [],
+  );
+
   @override
-  Future<List<CollectionOverview>> collectionOverviews() async => [
-    for (final id in collectionNames.keys)
-      CollectionOverview(
-        collection: SceneCollection(
+  Future<List<CollectionOverview>> collectionOverviews() async {
+    if (failOverviews) throw StateError('database error');
+    return [
+      for (final id in collectionNames.keys)
+        CollectionOverview(
+          collection: SceneCollection(
+            id: id,
+            name: collectionNames[id]!,
+            isDemo: false,
+            seedKey: null,
+          ),
+          sceneCount: links[id]?.length ?? 0,
+          draftCount: 0,
+          coverScenePath: null,
+          coverPosterPath: null,
+        ),
+    ];
+  }
+
+  @override
+  Future<SceneCollection?> collectionById(int id) async =>
+      collectionNames[id] == null
+      ? null
+      : SceneCollection(
           id: id,
           name: collectionNames[id]!,
           isDemo: false,
           seedKey: null,
-        ),
-        sceneCount: links[id]?.length ?? 0,
-        draftCount: 0,
-        coverScenePath: null,
-        coverPosterPath: null,
-      ),
-  ];
+        );
 
   @override
   Future<List<JournalScene>> journal({
     String query = '',
     Set<int> tagIds = const {},
     JournalSort sort = JournalSort.recent,
-  }) async => [entry];
+  }) async => [if (sceneExists) entry, draftEntry];
 
   @override
   Future<List<JournalScene>> collectionScenes(int collectionId) async =>
@@ -99,6 +134,9 @@ class CollectionStore extends Fake implements SceneStore {
     int collectionId,
     Set<int> sceneIds,
   ) async {
+    if (!collectionNames.containsKey(collectionId) || !sceneExists) {
+      throw StateError('Collection or scene missing');
+    }
     links.putIfAbsent(collectionId, () => {}).addAll(sceneIds);
   }
 
@@ -165,6 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-collection-scenes')));
     await tester.pumpAndSettle();
+    expect(find.text('Draft scene'), findsNothing);
     await tester.tap(find.byKey(const Key('pick-scene-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm-collection-scenes')));
@@ -179,6 +218,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.links[1], isEmpty);
     expect(find.text('No scenes in this collection yet.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Undo handles a collection removed after the scene', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final store = CollectionStore()..links[1] = {1};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('collection-1')));
+    await tester.pumpAndSettle();
+    final remove = find.text('Remove from collection');
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pump();
+    store.collectionNames.remove(1);
+    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Could not restore scene.'), findsOneWidget);
+    expect(store.links[1], isEmpty);
+  });
+
+  testWidgets('Undo handles a scene deleted after removal', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final store = CollectionStore()..links[1] = {1};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('collection-1')));
+    await tester.pumpAndSettle();
+    final remove = find.text('Remove from collection');
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pump();
+    store.sceneExists = false;
+    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Could not restore scene.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Rename query failure is shown without an uncaught error', (
+    tester,
+  ) async {
+    final store = CollectionStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('collection-1')));
+    await tester.pumpAndSettle();
+    store.failOverviews = true;
+    await tester.tap(find.byTooltip('Collection options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pump();
+    expect(find.text('Could not rename collection.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

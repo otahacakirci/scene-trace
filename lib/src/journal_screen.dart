@@ -33,7 +33,6 @@ class _JournalScreenState extends State<JournalScreen> {
   final _selectedTags = <int>{};
   Timer? _debounce;
   int _selectedTab = 0;
-  int _exploreRevision = 0;
   int _requestId = 0;
   bool _loading = true;
   String? _error;
@@ -92,7 +91,6 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
     );
     if (saved == true) {
-      setState(() => _exploreRevision++);
       await _load();
     }
   }
@@ -155,10 +153,7 @@ class _JournalScreenState extends State<JournalScreen> {
         child: _selectedTab == 0
             ? _journalBody()
             : _selectedTab == 1
-            ? ExploreScreen(
-                key: ValueKey(_exploreRevision),
-                repository: widget.repository,
-              )
+            ? ExploreScreen(repository: widget.repository)
             : _selectedTab == 2
             ? CollectionsScreen(repository: widget.repository)
             : ProfileScreen(repository: widget.repository),
@@ -174,7 +169,11 @@ class _JournalScreenState extends State<JournalScreen> {
           : null,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedTab,
-        onTap: (index) => setState(() => _selectedTab = index),
+        onTap: (index) {
+          if (index == _selectedTab) return;
+          setState(() => _selectedTab = index);
+          if (index == 0) _load();
+        },
         type: BottomNavigationBarType.fixed,
         backgroundColor: SceneColors.surface,
         selectedItemColor: SceneColors.amber,

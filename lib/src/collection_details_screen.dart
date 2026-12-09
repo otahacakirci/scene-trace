@@ -24,7 +24,7 @@ class CollectionDetailsScreen extends StatefulWidget {
 }
 
 class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
-  CollectionOverview? _overview;
+  SceneCollection? _collection;
   List<JournalScene> _entries = [];
   bool _loading = true;
   String? _error;
@@ -41,16 +41,16 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
       _error = null;
     });
     try {
-      final overviews = await widget.repository.collectionOverviews();
-      final overview = overviews.firstWhere(
-        (item) => item.collection.id == widget.collectionId,
+      final collection = await widget.repository.collectionById(
+        widget.collectionId,
       );
+      if (collection == null) throw StateError('Collection no longer exists');
       final entries = await widget.repository.collectionScenes(
         widget.collectionId,
       );
       if (!mounted) return;
       setState(() {
-        _overview = overview;
+        _collection = collection;
         _entries = entries;
         _loading = false;
       });
@@ -96,6 +96,7 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
       await _load();
     } catch (_) {
       if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not update favorite.')),
       );
@@ -116,11 +117,19 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () async {
-              await widget.repository.addScenesToCollection(
-                widget.collectionId,
-                {entry.scene.id},
-              );
-              if (mounted) await _load();
+              try {
+                await widget.repository.addScenesToCollection(
+                  widget.collectionId,
+                  {entry.scene.id},
+                );
+                if (mounted) await _load();
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Could not restore scene.')),
+                );
+              }
             },
           ),
         ),
@@ -134,17 +143,17 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
   }
 
   Future<void> _rename() async {
-    final overview = _overview;
-    if (overview == null) return;
-    final overviews = await widget.repository.collectionOverviews();
-    if (!mounted) return;
-    final name = await showCollectionNameDialog(
-      context,
-      initialName: overview.collection.name,
-      existingNames: overviews.map((item) => item.collection.name),
-    );
-    if (name == null || name == overview.collection.name) return;
     try {
+      final collection = _collection;
+      if (collection == null) return;
+      final overviews = await widget.repository.collectionOverviews();
+      if (!mounted) return;
+      final name = await showCollectionNameDialog(
+        context,
+        initialName: collection.name,
+        existingNames: overviews.map((item) => item.collection.name),
+      );
+      if (name == null || name == collection.name) return;
       await widget.repository.renameCollection(widget.collectionId, name);
       if (mounted) await _load();
     } catch (_) {
@@ -177,6 +186,7 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
     );
     if (confirmed != true) return;
     try {
+      if (mounted) ScaffoldMessenger.of(context).removeCurrentSnackBar();
       await widget.repository.deleteCollection(widget.collectionId);
       if (mounted) Navigator.pop(context);
     } catch (_) {
@@ -190,16 +200,15 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final published = _entries.where((entry) => !entry.scene.isDraft).toList();
-    final drafts = _entries.where((entry) => entry.scene.isDraft).toList();
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _overview?.collection.name ?? 'Collection',
+          _collection?.name ?? 'Collection',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (_overview != null)
+          if (_collection != null)
             PopupMenuButton<String>(
               tooltip: 'Collection options',
               onSelected: (action) =>
@@ -211,7 +220,7 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
             ),
         ],
       ),
-      body: _loading && _overview == null
+      body: _loading && _collection == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(
@@ -230,8 +239,7 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                 children: [
                   Text(
-                    '${published.length} scene${published.length == 1 ? '' : 's'}'
-                    '${drafts.isEmpty ? '' : ' · ${drafts.length} draft${drafts.length == 1 ? '' : 's'}'}',
+                    '${published.length} scene${published.length == 1 ? '' : 's'}',
                     style: const TextStyle(color: SceneColors.muted),
                   ),
                   const SizedBox(height: 16),
@@ -260,32 +268,21 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
                     _SectionHeading('Scenes'),
                     for (final entry in published) _sceneItem(entry),
                   ],
-                  if (drafts.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    _SectionHeading('Drafts'),
-                    for (final entry in drafts) _sceneItem(entry),
-                  ],
                 ],
               ),
             ),
     );
   }
 
-  Widget _sceneItem(JournalScene entry) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      SceneCard(
-        entry: entry,
-        onTap: () => _openScene(entry),
-        onFavorite: () => _toggleFavourite(entry),
-      ),
-      TextButton.icon(
-        onPressed: () => _removeScene(entry),
-        icon: const Icon(Icons.remove_circle_outline, size: 18),
-        label: const Text('Remove from collection'),
-      ),
-      const SizedBox(height: 16),
-    ],
+  Widget _sceneItem(JournalScene entry) => SceneCard(
+    entry: entry,
+    onTap: () => _openScene(entry),
+    onFavorite: () => _toggleFavourite(entry),
+    footer: TextButton.icon(
+      onPressed: () => _removeScene(entry),
+      icon: const Icon(Icons.remove_circle_outline, size: 18),
+      label: const Text('Remove from collection'),
+    ),
   );
 }
 
@@ -351,7 +348,10 @@ class _CollectionScenePickerState extends State<_CollectionScenePicker> {
       if (!mounted) return;
       setState(() {
         _available = entries
-            .where((entry) => !currentIds.contains(entry.scene.id))
+            .where(
+              (entry) =>
+                  !entry.scene.isDraft && !currentIds.contains(entry.scene.id),
+            )
             .toList();
         _selected.removeWhere(
           (sceneId) => !_available.any((entry) => entry.scene.id == sceneId),

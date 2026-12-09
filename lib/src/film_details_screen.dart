@@ -99,7 +99,6 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
   Widget build(BuildContext context) {
     final film = _film;
     final published = _scenes.where((entry) => !entry.scene.isDraft).toList();
-    final drafts = _scenes.where((entry) => entry.scene.isDraft).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Film Details')),
       body: _loading && film == null
@@ -181,7 +180,7 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (published.isEmpty && drafts.isEmpty)
+                  if (published.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Center(
@@ -198,23 +197,6 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
                     ),
                     const SizedBox(height: 12),
                     for (final entry in published)
-                      SceneCard(
-                        entry: entry,
-                        onTap: () => _openScene(entry),
-                        onFavorite: () => _toggleFavourite(entry),
-                      ),
-                  ],
-                  if (drafts.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      'Drafts',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: SceneColors.amber,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    for (final entry in drafts)
                       SceneCard(
                         entry: entry,
                         onTap: () => _openScene(entry),

@@ -34,7 +34,7 @@ void main() {
         tagIds: {tagId},
         primaryTagId: tagId,
       );
-      await repo.addScene(
+      final draftId = await repo.addScene(
         filmId: filmId,
         timecode: '00:20:00',
         synopsis: 'Explore draft scene',
@@ -46,7 +46,7 @@ void main() {
         (item) => item.film.id == filmId,
       );
       expect(summary.sceneCount, 1);
-      expect(summary.draftCount, 1);
+      expect(summary.draftCount, 0);
       expect(await repo.scenesForFilm(filmId), hasLength(2));
 
       await tester.pumpWidget(
@@ -113,11 +113,44 @@ void main() {
       expect(remaining, hasLength(1));
       expect(remaining.single.scene.isDraft, isTrue);
       expect(currentSummary.sceneCount, 0);
-      expect(currentSummary.draftCount, 1);
+      expect(currentSummary.draftCount, 0);
       expect(find.text('0 scenes'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('0 scenes · 1 draft'), findsOneWidget);
+      expect(find.text('0 scenes'), findsOneWidget);
+      await tester.tap(find.text('Journal').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Explore edited scene'), findsNothing);
+      expect(find.text('Explore draft scene'), findsOneWidget);
+
+      await repo.updateScene(
+        draftId,
+        filmId: filmId,
+        timecode: '00:20:00',
+        synopsis: 'Explore completed scene',
+        notes: '',
+        tagIds: {tagId},
+        primaryTagId: tagId,
+        isDraft: false,
+      );
+      expect(
+        (await repo.filmSummaries())
+            .singleWhere((item) => item.film.id == filmId)
+            .sceneCount,
+        1,
+      );
+      await tester.tap(find.text('Explore').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('explore-search')),
+        'Phase 06 Film',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1 scene'), findsOneWidget);
+      await tester.tap(find.byKey(Key('film-$filmId')));
+      await tester.pumpAndSettle();
+      expect(find.text('Explore completed scene'), findsOneWidget);
+      expect(find.text('Drafts'), findsNothing);
     } finally {
       await store.close();
       await deleteDatabase(path);

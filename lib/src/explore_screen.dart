@@ -204,20 +204,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
               : RefreshIndicator(
                   onRefresh: _load,
                   child: LayoutBuilder(
-                    builder: (context, constraints) => GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: constraints.maxWidth >= 700 ? 4 : 2,
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.48,
-                      ),
-                      itemCount: visible.length,
-                      itemBuilder: (_, index) => _FilmCard(
-                        summary: visible[index],
-                        onTap: () => _openFilm(visible[index]),
-                      ),
-                    ),
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 700 ? 4 : 2;
+                      final cardWidth =
+                          (constraints.maxWidth - 32 - (columns - 1) * 12) /
+                          columns;
+                      final metaHeight =
+                          MediaQuery.textScalerOf(context).scale(120) + 16;
+                      return GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: cardWidth * 3 / 2 + metaHeight,
+                        ),
+                        itemCount: visible.length,
+                        itemBuilder: (_, index) => _FilmCard(
+                          summary: visible[index],
+                          onTap: () => _openFilm(visible[index]),
+                        ),
+                      );
+                    },
                   ),
                 ),
         ),
@@ -293,8 +301,7 @@ class _FilmCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${summary.sceneCount} scene${summary.sceneCount == 1 ? '' : 's'}'
-                      '${summary.draftCount > 0 ? ' · ${summary.draftCount} draft${summary.draftCount == 1 ? '' : 's'}' : ''}',
+                      '${summary.sceneCount} scene${summary.sceneCount == 1 ? '' : 's'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

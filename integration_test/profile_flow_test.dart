@@ -46,7 +46,9 @@ void main() {
         250,
       );
       expect(
-        find.textContaining('They are excluded from your activity.'),
+        find.textContaining(
+          'Sample scenes and collections are excluded from your activity.',
+        ),
         findsOneWidget,
       );
     } finally {

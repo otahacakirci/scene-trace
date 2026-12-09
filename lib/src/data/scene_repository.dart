@@ -50,6 +50,7 @@ abstract class SceneStore {
   Future<void> setFavourite(int id, bool value);
   Future<void> deleteScene(int id);
   Future<List<CollectionOverview>> collectionOverviews();
+  Future<SceneCollection?> collectionById(int id);
   Future<List<JournalScene>> collectionScenes(int collectionId);
   Future<Set<int>> collectionSceneIds(int collectionId);
   Future<int> addCollection(String name);
@@ -74,9 +75,8 @@ class SceneRepository implements SceneStore {
   Future<List<FilmSummary>> filmSummaries() async {
     final rows = await db.rawQuery('''
       SELECT Film.*,
-        COUNT(CASE WHEN Scene.is_draft = 0 THEN 1 END) AS scene_count,
-        COUNT(CASE WHEN Scene.is_draft = 1 THEN 1 END) AS draft_count
-      FROM Film LEFT JOIN Scene ON Scene.film_id = Film.id
+        COUNT(Scene.id) AS scene_count
+      FROM Film LEFT JOIN Scene ON Scene.film_id = Film.id AND Scene.is_draft = 0
       GROUP BY Film.id
       ORDER BY Film.title COLLATE NOCASE, Film.id
     ''');
@@ -85,7 +85,7 @@ class SceneRepository implements SceneStore {
         FilmSummary(
           film: Film.fromMap(row),
           sceneCount: row['scene_count']! as int,
-          draftCount: row['draft_count']! as int,
+          draftCount: 0,
         ),
     ];
   }
@@ -170,6 +170,7 @@ class SceneRepository implements SceneStore {
     JournalSort sort = JournalSort.recent,
     int? filmId,
     int? collectionId,
+    bool publishedOnly = false,
   }) async {
     final where = <String>[];
     final args = <Object?>[];
@@ -182,6 +183,7 @@ class SceneRepository implements SceneStore {
         WHERE link.collection_id = ? AND link.scene_id = Scene.id)''');
       args.add(collectionId);
     }
+    if (publishedOnly) where.add('Scene.is_draft = 0');
     if (query.trim().isNotEmpty) {
       where.add('''(Film.title LIKE ? OR Film.director LIKE ? OR
         Scene.synopsis LIKE ? OR Scene.notes LIKE ?)''');
@@ -211,6 +213,29 @@ class SceneRepository implements SceneStore {
       ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
       ORDER BY $order
     ''', args);
+    final tagsByScene = <int, List<EmotionTag>>{};
+    // Keep each IN query below SQLite's common 999-parameter limit.
+    for (var offset = 0; offset < rows.length; offset += 900) {
+      final ids = rows
+          .skip(offset)
+          .take(900)
+          .map((row) => row['id']! as int)
+          .toList();
+      final tagRows = await db.rawQuery('''
+        SELECT SceneTag.scene_id, Tag.* FROM SceneTag
+        JOIN Tag ON Tag.id = SceneTag.tag_id
+        JOIN Scene ON Scene.id = SceneTag.scene_id
+        WHERE SceneTag.scene_id IN (${List.filled(ids.length, '?').join(',')})
+        ORDER BY SceneTag.scene_id,
+          CASE WHEN Tag.id = Scene.primary_tag_id THEN 0 ELSE 1 END,
+          Tag.name COLLATE NOCASE
+      ''', ids);
+      for (final tagRow in tagRows) {
+        (tagsByScene[tagRow['scene_id']! as int] ??= []).add(
+          EmotionTag.fromMap(tagRow),
+        );
+      }
+    }
     final result = <JournalScene>[];
     for (final row in rows) {
       final scene = SceneEntry.fromMap(row);
@@ -227,7 +252,7 @@ class SceneRepository implements SceneStore {
             'poster': row['film_poster'],
             'seed_key': row['film_seed_key'],
           }),
-          tags: await tagsForScene(scene.id),
+          tags: tagsByScene[scene.id] ?? [],
         ),
       );
     }
@@ -401,22 +426,21 @@ class SceneRepository implements SceneStore {
   Future<List<CollectionOverview>> collectionOverviews() async {
     final rows = await db.rawQuery('''
       SELECT "Collection".*,
-        COUNT(CASE WHEN Scene.is_draft = 0 THEN 1 END) AS scene_count,
-        COUNT(CASE WHEN Scene.is_draft = 1 THEN 1 END) AS draft_count,
+        COUNT(Scene.id) AS scene_count,
         (SELECT preview.image_path FROM CollectionScene cover_link
           JOIN Scene preview ON preview.id = cover_link.scene_id
-          WHERE cover_link.collection_id = "Collection".id
+          WHERE cover_link.collection_id = "Collection".id AND preview.is_draft = 0
           ORDER BY preview.created_at DESC, preview.id DESC LIMIT 1
         ) AS cover_scene_path,
         (SELECT Film.poster FROM CollectionScene cover_link
           JOIN Scene preview ON preview.id = cover_link.scene_id
           JOIN Film ON Film.id = preview.film_id
-          WHERE cover_link.collection_id = "Collection".id
+          WHERE cover_link.collection_id = "Collection".id AND preview.is_draft = 0
           ORDER BY preview.created_at DESC, preview.id DESC LIMIT 1
         ) AS cover_poster_path
       FROM "Collection"
       LEFT JOIN CollectionScene ON CollectionScene.collection_id = "Collection".id
-      LEFT JOIN Scene ON Scene.id = CollectionScene.scene_id
+       LEFT JOIN Scene ON Scene.id = CollectionScene.scene_id AND Scene.is_draft = 0
       GROUP BY "Collection".id
       ORDER BY "Collection".name COLLATE NOCASE, "Collection".id
     ''');
@@ -425,7 +449,7 @@ class SceneRepository implements SceneStore {
         CollectionOverview(
           collection: SceneCollection.fromMap(row),
           sceneCount: row['scene_count']! as int,
-          draftCount: row['draft_count']! as int,
+          draftCount: 0,
           coverScenePath: row['cover_scene_path'] as String?,
           coverPosterPath: row['cover_poster_path'] as String?,
         ),
@@ -433,8 +457,19 @@ class SceneRepository implements SceneStore {
   }
 
   @override
+  Future<SceneCollection?> collectionById(int id) async {
+    final rows = await db.query(
+      'Collection',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : SceneCollection.fromMap(rows.single);
+  }
+
+  @override
   Future<List<JournalScene>> collectionScenes(int collectionId) =>
-      _journal(collectionId: collectionId);
+      _journal(collectionId: collectionId, publishedOnly: true);
 
   @override
   Future<Set<int>> collectionSceneIds(int collectionId) async => {
@@ -448,18 +483,37 @@ class SceneRepository implements SceneStore {
   };
 
   @override
-  Future<int> addCollection(String name) =>
-      db.insert('Collection', {'name': name.trim(), 'is_demo': 0});
+  Future<int> addCollection(String name) async {
+    final validName = await _validCollectionName(name);
+    return db.insert('Collection', {'name': validName, 'is_demo': 0});
+  }
 
   @override
   Future<void> renameCollection(int id, String name) async {
+    final validName = await _validCollectionName(name, exceptId: id);
     final changed = await db.update(
       'Collection',
-      {'name': name.trim()},
+      {'name': validName},
       where: 'id = ?',
       whereArgs: [id],
     );
     if (changed != 1) throw StateError('Collection no longer exists');
+  }
+
+  Future<String> _validCollectionName(String name, {int? exceptId}) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.length > 60) {
+      throw ArgumentError.value(name, 'name', 'Use 1–60 characters');
+    }
+    final duplicates = await db.rawQuery(
+      'SELECT id FROM "Collection" WHERE name = ? COLLATE NOCASE'
+      '${exceptId == null ? '' : ' AND id != ?'} LIMIT 1',
+      [trimmed, ?exceptId],
+    );
+    if (duplicates.isNotEmpty) {
+      throw ArgumentError('Collection name already exists');
+    }
+    return trimmed;
   }
 
   @override
@@ -468,15 +522,35 @@ class SceneRepository implements SceneStore {
   }
 
   Future<void> addSceneToCollection(int collectionId, int sceneId) async {
-    await db.insert('CollectionScene', {
-      'collection_id': collectionId,
-      'scene_id': sceneId,
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    await addScenesToCollection(collectionId, {sceneId});
   }
 
   @override
   Future<void> addScenesToCollection(int collectionId, Set<int> sceneIds) =>
       db.transaction((txn) async {
+        if (sceneIds.isEmpty) return;
+        final collection = await txn.query(
+          'Collection',
+          columns: ['id'],
+          where: 'id = ?',
+          whereArgs: [collectionId],
+          limit: 1,
+        );
+        if (collection.isEmpty) throw StateError('Collection no longer exists');
+        final ids = sceneIds.toList();
+        for (var offset = 0; offset < ids.length; offset += 900) {
+          final chunk = ids.skip(offset).take(900).toList();
+          final scenes = await txn.query(
+            'Scene',
+            columns: ['id', 'is_draft'],
+            where: 'id IN (${List.filled(chunk.length, '?').join(',')})',
+            whereArgs: chunk,
+          );
+          if (scenes.length != chunk.length ||
+              scenes.any((scene) => scene['is_draft'] != 0)) {
+            throw StateError('Only existing published scenes can be added');
+          }
+        }
         for (final sceneId in sceneIds) {
           await txn.insert('CollectionScene', {
             'collection_id': collectionId,

@@ -213,8 +213,7 @@ class _CollectionCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${overview.sceneCount} scene${overview.sceneCount == 1 ? '' : 's'}'
-                          '${overview.draftCount == 0 ? '' : ' · ${overview.draftCount} draft${overview.draftCount == 1 ? '' : 's'}'}',
+                          '${overview.sceneCount} scene${overview.sceneCount == 1 ? '' : 's'}',
                           style: const TextStyle(color: SceneColors.amber),
                         ),
                       ],
