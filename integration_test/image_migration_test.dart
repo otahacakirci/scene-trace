@@ -42,7 +42,11 @@ void main() {
         imagePath: scenePlaceholder,
       );
       final collectionId = await repo.addCollection('Personal Collection');
-      await repo.addSceneToCollection(collectionId, userSceneId);
+      // Model a link created by an older app version; current writes reject drafts.
+      await db.insert('CollectionScene', {
+        'collection_id': collectionId,
+        'scene_id': userSceneId,
+      });
 
       await db.update('Film', {
         'poster': posterPlaceholder,

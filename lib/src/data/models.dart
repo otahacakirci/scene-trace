@@ -31,6 +31,18 @@ class Film {
   );
 }
 
+class FilmSummary {
+  const FilmSummary({
+    required this.film,
+    required this.sceneCount,
+    required this.draftCount,
+  });
+
+  final Film film;
+  final int sceneCount;
+  final int draftCount;
+}
+
 class SceneEntry {
   const SceneEntry({
     required this.id,
@@ -148,6 +160,22 @@ class SceneCollection {
     isDemo: map['is_demo'] == 1,
     seedKey: map['seed_key'] as String?,
   );
+}
+
+class CollectionOverview {
+  const CollectionOverview({
+    required this.collection,
+    required this.sceneCount,
+    required this.draftCount,
+    required this.coverScenePath,
+    required this.coverPosterPath,
+  });
+
+  final SceneCollection collection;
+  final int sceneCount;
+  final int draftCount;
+  final String? coverScenePath;
+  final String? coverPosterPath;
 }
 
 class CollectionSceneLink {

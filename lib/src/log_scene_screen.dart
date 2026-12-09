@@ -8,9 +8,15 @@ import 'data/seed_data.dart';
 import 'film_picker_screen.dart';
 
 class LogSceneScreen extends StatefulWidget {
-  const LogSceneScreen({super.key, required this.repository, this.existing});
+  const LogSceneScreen({
+    super.key,
+    required this.repository,
+    this.existing,
+    this.initialFilm,
+  });
   final SceneStore repository;
   final SceneEntry? existing;
+  final Film? initialFilm;
   @override
   State<LogSceneScreen> createState() => _LogSceneScreenState();
 }
@@ -40,7 +46,7 @@ class _LogSceneScreenState extends State<LogSceneScreen> {
       final tags = await widget.repository.tags();
       final old = widget.existing;
       final film = old == null
-          ? null
+          ? widget.initialFilm
           : await widget.repository.filmById(old.filmId);
       final oldTags = old == null
           ? <EmotionTag>[]
