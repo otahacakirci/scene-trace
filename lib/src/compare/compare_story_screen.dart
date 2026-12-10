@@ -43,6 +43,10 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
   );
   int _index = 0;
   bool _held = false;
+
+  /// The user scrolled this card to read it: it no longer advances on its
+  /// own, only by a tap. Reset on every new card.
+  bool _reading = false;
   bool _sheetOpen = false;
 
   bool _started = false;
@@ -78,7 +82,10 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
   }
 
   void _show(int i) {
-    setState(() => _index = i);
+    setState(() {
+      _index = i;
+      _reading = false;
+    });
     _progress.forward(from: 0);
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       _enter.value = 1;
@@ -95,7 +102,7 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
 
   void _resumeControllers() {
     if (_held || _sheetOpen) return;
-    if (_progress.value < 1) _progress.forward();
+    if (!_reading && _progress.value < 1) _progress.forward();
     if (_enter.value < 1) _enter.forward();
   }
 
@@ -233,12 +240,18 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Center(
-                  // Long cards (large text) scroll; the story pauses while
-                  // the user reads. Short cards do not take the drag, so a
-                  // downward swipe still closes the story.
+                  // Long cards (large text) scroll. Once the user scrolls a
+                  // card it stops advancing on its own until they tap, so
+                  // it never moves on mid-read. Short cards do not take the
+                  // drag, so a downward swipe still closes the story.
                   child: NotificationListener<ScrollNotification>(
                     onNotification: (n) {
-                      if (n is ScrollStartNotification) _pauseControllers();
+                      if (n is ScrollStartNotification &&
+                          n.dragDetails != null &&
+                          !_reading) {
+                        _pauseControllers();
+                        setState(() => _reading = true);
+                      }
                       if (n is ScrollEndNotification) _resumeControllers();
                       return false;
                     },
@@ -297,6 +310,8 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
                   const Expanded(
                     child: Text(
                       'SCENETRACE',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: SceneColors.amber,
                         fontWeight: FontWeight.bold,
@@ -305,14 +320,19 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
                       ),
                     ),
                   ),
-                  if (_held)
-                    const Padding(
-                      padding: EdgeInsets.only(right: 8),
-                      child: Text(
-                        'Paused',
-                        style: TextStyle(
-                          color: SceneColors.muted,
-                          fontSize: 12,
+                  if (_held || _reading)
+                    Flexible(
+                      flex: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Text(
+                          _held ? 'Paused' : 'Tap to continue',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: SceneColors.muted,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ),
