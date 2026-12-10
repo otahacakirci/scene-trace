@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'compare/compare_select_screen.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'explore_screen.dart';
@@ -150,6 +151,23 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
       appBar: AppBar(
         title: const Text('Film Details'),
         actions: [
+          if (film != null && !widget.drafts && _error == null)
+            IconButton(
+              key: const Key('film-compare'),
+              tooltip: 'Compare with other films',
+              icon: const Icon(Icons.compare_arrows),
+              onPressed: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => CompareSelectScreen(
+                      repository: widget.repository,
+                      initialFilmId: film.id,
+                    ),
+                  ),
+                );
+                if (mounted) await _load();
+              },
+            ),
           if (film != null &&
               film.seedKey == null &&
               _scenes.isEmpty &&
