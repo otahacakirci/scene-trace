@@ -28,7 +28,7 @@ void main() {
         films.where((film) => film.seedKey != null),
         hasLength(catalogFilms.length),
       );
-      expect(scenes.where((scene) => scene.isDemo), hasLength(12));
+      expect(scenes.where((scene) => scene.isDemo), hasLength(demoSceneCount));
 
       final userFilmId = await repo.addFilm(
         title: 'Personal Film',
@@ -108,6 +108,9 @@ void main() {
             expect(scene.isFavourite, isTrue);
           } else if (scene.seedKey == 'messages') {
             expect(scene.imagePath, 'assets/custom-scene.webp');
+          } else if (demoScenesWithoutImage.contains(scene.seedKey)) {
+            // No bundled still: left as it was, the poster is shown.
+            expect(scene.imagePath, scenePlaceholder);
           } else {
             expect(scene.imagePath, seededScenePath(scene.seedKey!));
           }
@@ -159,7 +162,9 @@ void main() {
           frame.image.dispose();
           codec.dispose();
         }
-        for (final scene in scenes) {
+        for (final scene in scenes.where(
+          (scene) => !demoScenesWithoutImage.contains(scene.seedKey),
+        )) {
           final data = await rootBundle.load(seededScenePath(scene.seedKey!));
           final codec = await ui.instantiateImageCodec(
             data.buffer.asUint8List(),

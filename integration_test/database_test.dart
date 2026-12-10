@@ -25,7 +25,7 @@ void main() {
 
       expect(
         (await db.rawQuery('PRAGMA user_version')).single['user_version'],
-        1,
+        SceneTraceDatabase.schemaVersion,
       );
       expect(
         (await db.rawQuery('PRAGMA foreign_keys')).single['foreign_keys'],
@@ -34,9 +34,9 @@ void main() {
       expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       expect(await repo.films(), hasLength(catalogFilms.length));
       expect(await repo.tags(), hasLength(15));
-      expect(await repo.scenes(), hasLength(12));
+      expect(await repo.scenes(), hasLength(demoSceneCount));
       expect(await repo.collections(), hasLength(3));
-      expect(await db.query('SceneTag'), hasLength(24));
+      expect(await db.query('SceneTag'), hasLength(demoSceneCount * 2));
       expect(await db.query('CollectionScene'), hasLength(15));
 
       final tables = (await db.rawQuery(
@@ -55,13 +55,18 @@ void main() {
       );
 
       final scenes = await repo.scenes();
-      expect(scenes.where((scene) => scene.isDemo), hasLength(12));
+      expect(scenes.where((scene) => scene.isDemo), hasLength(demoSceneCount));
       expect(scenes.where((scene) => scene.isFavourite), hasLength(4));
       for (final scene in scenes) {
         final tags = await repo.tagsForScene(scene.id);
         expect(tags, hasLength(2));
         expect(tags.first.id, scene.primaryTagId);
-        expect(scene.imagePath, seededScenePath(scene.seedKey!));
+        expect(
+          scene.imagePath,
+          demoScenesWithoutImage.contains(scene.seedKey)
+              ? isNull
+              : seededScenePath(scene.seedKey!),
+        );
         expect(
           scene.notes,
           isNot(startsWith('Demo entry; timecode is illustrative. ')),
@@ -122,9 +127,9 @@ void main() {
       await repo.reseed();
       expect(await repo.films(), hasLength(catalogFilms.length + 1));
       expect(await repo.tags(), hasLength(16));
-      expect(await repo.scenes(), hasLength(13));
+      expect(await repo.scenes(), hasLength(demoSceneCount + 1));
       expect(await repo.collections(), hasLength(4));
-      expect(await db.query('SceneTag'), hasLength(25));
+      expect(await db.query('SceneTag'), hasLength(demoSceneCount * 2 + 1));
       expect(await db.query('CollectionScene'), hasLength(16));
       expect(
         (await db.query(
@@ -242,6 +247,77 @@ void main() {
       await store.close();
       db = await store.database;
       expect(await SceneRepository(db).films(), hasLength(catalogFilms.length));
+    } finally {
+      await store.close();
+      await deleteDatabase(filePath);
+    }
+  });
+
+  testWidgets('Older installs get the new sample scenes once', (tester) async {
+    final store = SceneTraceDatabase(filename: 'scene_trace_v1_test.db');
+    final filePath = await store.filePath;
+    await deleteDatabase(filePath);
+    try {
+      // Make a version 1 database: only the first 12 sample scenes, plus a
+      // scene the user logged.
+      var db = await store.database;
+      var repo = SceneRepository(db);
+      for (final key in demoScenesWithoutImage) {
+        final id =
+            (await db.query(
+                  'Scene',
+                  columns: ['id'],
+                  where: 'seed_key = ?',
+                  whereArgs: [key],
+                )).single['id']!
+                as int;
+        await repo.deleteScene(id);
+      }
+      expect(await repo.scenes(), hasLength(12));
+      final tense = (await repo.tags()).firstWhere((t) => t.name == 'Tense');
+      final film = (await repo.films()).firstWhere(
+        (f) => f.seedKey == 'matrix',
+      );
+      final mineId = await repo.addScene(
+        filmId: film.id,
+        timecode: '00:05:00',
+        synopsis: 'My own scene',
+        notes: 'Keep me',
+        tagIds: {tense.id},
+        primaryTagId: tense.id,
+      );
+      await db.execute('PRAGMA user_version = 1');
+      await store.close();
+
+      // Upgrade to version 2: the new sample scenes arrive once.
+      db = await store.database;
+      repo = SceneRepository(db);
+      expect(await db.getVersion(), SceneTraceDatabase.schemaVersion);
+      var scenes = await repo.scenes();
+      expect(scenes.where((s) => s.isDemo), hasLength(demoSceneCount));
+      expect((await repo.sceneById(mineId))!.notes, 'Keep me');
+      for (final scene in scenes.where(
+        (s) => demoScenesWithoutImage.contains(s.seedKey),
+      )) {
+        expect(scene.imagePath, isNull);
+        expect(await repo.tagsForScene(scene.id), hasLength(2));
+      }
+      // Every demo film now has three sample scenes for Film Comparison.
+      final catalog = await loadCompareCatalog(repo);
+      final samples = catalog.where((f) => f.isSample).toList();
+      expect(samples, hasLength(12));
+      expect(samples.every((f) => f.scenes.length == 3), isTrue);
+
+      // A sample scene the user deletes does not come back.
+      final dropped = scenes.firstWhere(
+        (s) => demoScenesWithoutImage.contains(s.seedKey),
+      );
+      await repo.deleteScene(dropped.id);
+      await store.close();
+      db = await store.database;
+      scenes = await SceneRepository(db).scenes();
+      expect(scenes.where((s) => s.isDemo), hasLength(demoSceneCount - 1));
+      expect(scenes.any((s) => s.seedKey == dropped.seedKey), isFalse);
     } finally {
       await store.close();
       await deleteDatabase(filePath);

@@ -110,6 +110,7 @@ class _DemoScene {
     this.tags,
     this.collections, {
     this.favourite = false,
+    this.image = true,
   });
 
   final String key;
@@ -120,6 +121,9 @@ class _DemoScene {
   final List<String> tags;
   final List<String> collections;
   final bool favourite;
+
+  /// False for scenes without a bundled still; the app shows the film poster.
+  final bool image;
 }
 
 // All timecodes are illustrative demo values, not verified positions in a cut.
@@ -238,6 +242,262 @@ const _scenes = <_DemoScene>[
   ),
 ];
 
+/// Second batch of sample scenes: two more for each demo film, so every
+/// demo film has three and Film Comparison is not an "early read". They have
+/// no bundled stills; the app shows the film poster instead. Added on create
+/// and, for older installs, once by the version 2 migration.
+const _moreScenes = <_DemoScene>[
+  _DemoScene(
+    'docking',
+    'interstellar',
+    '02:06:00',
+    'Cooper spins the Ranger to dock with the damaged, spinning Endurance.',
+    'The silence of space and the rising organ make every second of the manoeuvre count.',
+    ['Goosebumps', 'Tense'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'wave',
+    'interstellar',
+    '00:58:00',
+    'On Miller\'s planet, what look like distant mountains turn out to be a giant wave.',
+    'The scale is revealed slowly, and the ticking clock turns wonder into dread.',
+    ['Awe', 'Fear'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'paris_fold',
+    'inception',
+    '00:28:00',
+    'Ariadne folds the streets of Paris up and over their heads.',
+    'The city bends without a cut, so the rules of the dream feel real.',
+    ['Mind-blowing', 'Awe'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'spinning_top',
+    'inception',
+    '02:20:00',
+    'Back home, Cobb spins the top and walks away before it falls.',
+    'Cutting away at the wobble leaves the question with the audience.',
+    ['Mind-blowing', 'Bittersweet'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'chemical_burn',
+    'fight_club',
+    '01:00:00',
+    'Tyler gives the narrator a chemical burn and will not let him look away.',
+    'Flash cuts to escape the pain make the moment harder, not easier, to watch.',
+    ['Shocking', 'Unsettling'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'skyline',
+    'fight_club',
+    '02:15:00',
+    'The narrator and Marla hold hands as the buildings outside begin to fall.',
+    'A calm song over total collapse leaves an uneasy, strange calm.',
+    ['Mind-blowing', 'Unsettling'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'rooftop_rain',
+    'blade_runner_2049',
+    '00:50:00',
+    'Joi steps onto the rooftop and feels the rain for the first time.',
+    'A small, ordinary sensation becomes the most human moment in the film.',
+    ['Bittersweet', 'Romantic'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'hologram',
+    'blade_runner_2049',
+    '02:10:00',
+    'A giant hologram of Joi leans down from an advert to speak to K.',
+    'The same words he once believed now sound hollow, and he simply walks on.',
+    ['Melancholic', 'Unsettling'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'storm',
+    'truman_show',
+    '01:28:00',
+    'Truman sails on into a storm the producers create to stop him.',
+    'Every wave the control room adds makes his refusal to turn back bigger.',
+    ['Tense', 'Inspiring'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'exit',
+    'truman_show',
+    '01:36:00',
+    'Truman climbs the steps to the exit door and takes a final bow.',
+    'The painted sky and the open door turn a goodbye into a release.',
+    ['Inspiring', 'Bittersweet'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'rooftop_beer',
+    'shawshank',
+    '00:40:00',
+    'Andy earns cold beer for the crew tarring the prison roof.',
+    'For a few minutes the yard feels like an ordinary summer afternoon.',
+    ['Peaceful', 'Joyful'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'opera',
+    'shawshank',
+    '01:15:00',
+    'Andy locks the office door and plays an opera record over the speakers.',
+    'The whole yard stops; the music says what the men cannot.',
+    ['Goosebumps', 'Inspiring'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'sled_chase',
+    'grand_budapest',
+    '01:20:00',
+    'Gustave and Zero chase a killer down a snowy slope on a sled.',
+    'Toy-like miniatures keep a deadly chase light and absurd.',
+    ['Joyful', 'Tense'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'old_hotel',
+    'grand_budapest',
+    '01:35:00',
+    'Zero explains why he keeps the old hotel as it is.',
+    'The faded rooms hold a world, and a friend, that no longer exist.',
+    ['Nostalgic', 'Bittersweet'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'ghetto_wall',
+    'the_pianist',
+    '00:40:00',
+    'Szpilman watches a wall rise around the Warsaw ghetto.',
+    'Ordinary streets closing in, brick by brick, feel worse than any battle.',
+    ['Heartbreaking', 'Melancholic'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'trains',
+    'the_pianist',
+    '01:00:00',
+    'His family is taken to the trains while he is pulled out of the line.',
+    'He walks away through an empty square; surviving looks like losing everything.',
+    ['Heartbreaking', 'Fear'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'interrogation',
+    'dark_knight',
+    '01:30:00',
+    'Batman interrogates the Joker in a police station room.',
+    'The harder Batman hits, the more control the Joker seems to have.',
+    ['Tense', 'Unsettling'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'hospital',
+    'dark_knight',
+    '01:50:00',
+    'The Joker walks away as the hospital behind him explodes.',
+    'A pause in the blasts turns the spectacle into something darkly comic.',
+    ['Shocking', 'Unsettling'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'tempo',
+    'whiplash',
+    '00:30:00',
+    'Fletcher stops rehearsal again and again over a single tempo.',
+    'Every count-in becomes a threat; the room holds its breath with Andrew.',
+    ['Tense', 'Fear'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'crash',
+    'whiplash',
+    '01:20:00',
+    'Andrew crashes his car and still runs, bleeding, to the stage.',
+    'Ambition stops looking heroic and starts to look frightening.',
+    ['Shocking', 'Tense'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'peach',
+    'parasite',
+    '00:40:00',
+    'The family uses peach fuzz to get the housekeeper fired.',
+    'The plan plays like a heist comedy, which makes it more uncomfortable.',
+    ['Tense', 'Joyful'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'flood',
+    'parasite',
+    '01:35:00',
+    'Rain floods the family\'s semi-basement home overnight.',
+    'The same storm that ruins them is a pleasant evening up the hill.',
+    ['Heartbreaking', 'Melancholic'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'frozen_river',
+    'eternal_sunshine',
+    '00:25:00',
+    'Joel and Clementine lie on the frozen Charles River at night.',
+    'Lying on the ice, the night feels open and safe for once.',
+    ['Romantic', 'Peaceful'],
+    [],
+    image: false,
+  ),
+  _DemoScene(
+    'tapes',
+    'eternal_sunshine',
+    '01:42:00',
+    'After hearing each other\'s tapes, they decide to try again anyway.',
+    'Knowing how it might end makes choosing each other quieter and braver.',
+    ['Bittersweet', 'Romantic'],
+    [],
+    image: false,
+  ),
+];
+
+/// Number of sample scenes a new install starts with.
+int get demoSceneCount => _scenes.length + _moreScenes.length;
+
+/// Sample scenes that ship without a still; the film poster is shown instead.
+final demoScenesWithoutImage = {
+  for (final scene in [..._scenes, ..._moreScenes])
+    if (!scene.image) scene.key,
+};
+
 Future<int> _idFor(DatabaseExecutor db, String table, String key) async {
   final rows = await db.query(
     table,
@@ -290,8 +550,28 @@ Future<void> seedDatabase(DatabaseExecutor db) async {
     collectionIds[key] = await _idFor(db, 'Collection', key);
   }
 
-  for (var index = 0; index < _scenes.length; index++) {
-    final scene = _scenes[index];
+  await _insertScenes(db, _scenes, filmIds, tagIds, collectionIds, 0);
+  await _insertScenes(
+    db,
+    _moreScenes,
+    filmIds,
+    tagIds,
+    collectionIds,
+    _scenes.length,
+  );
+}
+
+Future<void> _insertScenes(
+  DatabaseExecutor db,
+  List<_DemoScene> scenes,
+  Map<String, int> filmIds,
+  Map<String, int> tagIds,
+  Map<String, int> collectionIds,
+  int firstIndex,
+) async {
+  for (var i = 0; i < scenes.length; i++) {
+    final scene = scenes[i];
+    final index = firstIndex + i;
     await db.insert('Scene', {
       'seed_key': scene.key,
       'film_id': filmIds[scene.filmKey],
@@ -302,7 +582,7 @@ Future<void> seedDatabase(DatabaseExecutor db) async {
       'is_favourite': scene.favourite ? 1 : 0,
       'is_draft': 0,
       'created_at': DateTime.utc(2026, 1, 1, 12, index).toIso8601String(),
-      'image_path': seededScenePath(scene.key),
+      'image_path': scene.image ? seededScenePath(scene.key) : null,
       'is_demo': 1,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
     final sceneId = await _idFor(db, 'Scene', scene.key);
@@ -321,8 +601,22 @@ Future<void> seedDatabase(DatabaseExecutor db) async {
   }
 }
 
-/// Refreshes only unchanged demo placeholder paths in databases created
-/// before the local image assets were added. User records and edits are kept.
+/// Version 2 migration: adds the second batch of sample scenes to an older
+/// install, once. A sample scene the user deletes later is not added back.
+Future<void> addMoreDemoScenes(DatabaseExecutor db) async {
+  Future<Map<String, int>> ids(String table, String column) async => {
+    for (final row in await db.query(table, columns: ['id', column]))
+      if (row[column] != null) row[column]! as String: row['id']! as int,
+  };
+  final filmIds = await ids('Film', 'seed_key');
+  final tagIds = await ids('Tag', 'name');
+  final scenes = [
+    for (final scene in _moreScenes)
+      if (filmIds.containsKey(scene.filmKey)) scene,
+  ];
+  await _insertScenes(db, scenes, filmIds, tagIds, const {}, _scenes.length);
+}
+
 /// Adds catalog films the database does not have yet, on every open, so
 /// existing installs get new films without losing anything. A film the user
 /// already added by hand (same title, director and year) is left alone.
@@ -376,6 +670,8 @@ Future<void> addMissingCatalogFilms(DatabaseExecutor db) async {
   }
 }
 
+/// Refreshes only unchanged demo placeholder paths in databases created
+/// before the local image assets were added. User records and edits are kept.
 Future<void> updateDemoImagePaths(DatabaseExecutor db) async {
   for (final (key, _, _, _, _, _) in catalogFilms) {
     await db.update(
@@ -385,7 +681,7 @@ Future<void> updateDemoImagePaths(DatabaseExecutor db) async {
       whereArgs: [key, posterPlaceholder],
     );
   }
-  for (final scene in _scenes) {
+  for (final scene in _scenes.where((scene) => scene.image)) {
     await db.update(
       'Scene',
       {'image_path': seededScenePath(scene.key)},

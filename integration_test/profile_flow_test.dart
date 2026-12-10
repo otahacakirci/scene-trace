@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scene_trace/src/app_theme.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
+import 'package:scene_trace/src/data/seed_data.dart';
 import 'package:scene_trace/src/journal_screen.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -67,7 +68,7 @@ void main() {
       try {
         final repo = SceneRepository(await store.database);
         final seeded = await repo.journal();
-        expect(seeded.where((e) => e.scene.isDemo), hasLength(12));
+        expect(seeded.where((e) => e.scene.isDemo), hasLength(demoSceneCount));
         final filmId = await repo.addFilm(
           title: 'My Profile Film',
           director: 'Director',
