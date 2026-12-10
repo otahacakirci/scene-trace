@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scene_trace/src/data/catalog_films.dart';
 import 'package:scene_trace/src/app_theme.dart';
 import 'package:scene_trace/src/cinematic_scene_image.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
@@ -20,7 +21,7 @@ void main() {
     await deleteDatabase(path);
     try {
       final repo = SceneRepository(await store.database);
-      expect(await repo.filmSummaries(), hasLength(20));
+      expect(await repo.filmSummaries(), hasLength(catalogFilms.length));
       final filmId = await repo.addFilm(
         title: 'Phase 06 Film',
         director: 'Explore Director',
@@ -62,7 +63,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Explore').last);
       await tester.pumpAndSettle();
-      expect(find.text('21 films'), findsOneWidget);
+      expect(find.text('${catalogFilms.length + 1} films'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('explore-search')),
         'Explore Director',

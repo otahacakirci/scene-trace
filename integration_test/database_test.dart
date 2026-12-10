@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:scene_trace/src/data/catalog_films.dart';
 import 'package:scene_trace/main.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
@@ -30,7 +31,7 @@ void main() {
         1,
       );
       expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
-      expect(await repo.films(), hasLength(20));
+      expect(await repo.films(), hasLength(catalogFilms.length));
       expect(await repo.tags(), hasLength(15));
       expect(await repo.scenes(), hasLength(12));
       expect(await repo.collections(), hasLength(3));
@@ -118,7 +119,7 @@ void main() {
 
       await repo.reseed();
       await repo.reseed();
-      expect(await repo.films(), hasLength(21));
+      expect(await repo.films(), hasLength(catalogFilms.length + 1));
       expect(await repo.tags(), hasLength(16));
       expect(await repo.scenes(), hasLength(13));
       expect(await repo.collections(), hasLength(4));
@@ -146,7 +147,7 @@ void main() {
       try {
         db = await reopened.database;
         repo = SceneRepository(db);
-        expect(await repo.films(), hasLength(21));
+        expect(await repo.films(), hasLength(catalogFilms.length + 1));
         expect(await repo.scenes(includeDemo: false), hasLength(1));
         expect((await repo.scenes(includeDemo: false)).single.id, userSceneId);
         expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
@@ -154,7 +155,7 @@ void main() {
         await repo.removeDemoData();
         expect(await repo.scenes(), hasLength(1));
         expect(await repo.collections(), hasLength(1));
-        expect(await repo.films(), hasLength(21));
+        expect(await repo.films(), hasLength(catalogFilms.length + 1));
         await tester.pumpWidget(SceneTraceApp(repository: repo));
         await tester.pumpAndSettle();
         expect(find.text('My Own Film'), findsWidgets);
@@ -164,6 +165,46 @@ void main() {
       } finally {
         await reopened.close();
       }
+    } finally {
+      await store.close();
+      await deleteDatabase(filePath);
+    }
+  });
+
+  testWidgets('Missing catalog films are added on open without duplicates', (
+    tester,
+  ) async {
+    final store = SceneTraceDatabase(filename: 'scene_trace_catalog_test.db');
+    final filePath = await store.filePath;
+    await deleteDatabase(filePath);
+    try {
+      var db = await store.database;
+      // Simulate an older install: only the first 20 films exist, and the
+      // user added Zodiac by hand before it joined the catalog.
+      final older = catalogFilms.take(20).map((film) => film.$1).toList();
+      await db.delete(
+        'Film',
+        where: 'seed_key NOT IN (${List.filled(older.length, '?').join(',')})',
+        whereArgs: older,
+      );
+      final manualId = await SceneRepository(db)
+          .addFilm(title: ' zodiac ', director: 'David  Fincher', year: 2007);
+      await store.close();
+
+      db = await store.database;
+      final films = await SceneRepository(db).films();
+      expect(films, hasLength(catalogFilms.length));
+      final zodiacs = films.where((f) => f.title.toLowerCase() == 'zodiac');
+      expect(zodiacs.single.id, manualId);
+      expect(zodiacs.single.seedKey, isNull);
+      expect(
+        films.where((f) => f.seedKey != null),
+        hasLength(catalogFilms.length - 1),
+      );
+
+      await store.close();
+      db = await store.database;
+      expect(await SceneRepository(db).films(), hasLength(catalogFilms.length));
     } finally {
       await store.close();
       await deleteDatabase(filePath);

@@ -26,6 +26,7 @@ class SceneTraceDatabase {
       },
       onOpen: (db) async {
         await db.transaction((txn) async {
+          await addMissingCatalogFilms(txn);
           await updateDemoImagePaths(txn);
           await separateDemoNoteDisclaimer(txn);
         });

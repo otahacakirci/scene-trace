@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'catalog_films.dart';
+
 const posterPlaceholder = 'assets/images/posters/placeholder_poster.png';
 const scenePlaceholder = 'assets/images/scenes/placeholder_scene.png';
 
@@ -321,8 +323,41 @@ Future<void> seedDatabase(DatabaseExecutor db) async {
 
 /// Refreshes only unchanged demo placeholder paths in databases created
 /// before the local image assets were added. User records and edits are kept.
+/// Adds catalog films the database does not have yet, on every open, so
+/// existing installs get new films without losing anything. A film the user
+/// already added by hand (same title, director and year) is left alone.
+Future<void> addMissingCatalogFilms(DatabaseExecutor db) async {
+  String normalize(Object? value) =>
+      (value! as String).trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final rows = await db.query(
+    'Film',
+    columns: ['seed_key', 'title', 'director', 'year'],
+  );
+  final keys = {for (final row in rows) row['seed_key']};
+  final manual = {
+    for (final row in rows)
+      if (row['seed_key'] == null)
+        '${normalize(row['title'])}|${normalize(row['director'])}|${row['year']}',
+  };
+  for (final (key, title, director, year, runtime, format) in catalogFilms) {
+    if (keys.contains(key)) continue;
+    if (manual.contains('${normalize(title)}|${normalize(director)}|$year')) {
+      continue;
+    }
+    await db.insert('Film', {
+      'seed_key': key,
+      'title': title,
+      'director': director,
+      'year': year,
+      'runtime': runtime,
+      'format': format,
+      'poster': seededPosterPath(key),
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+}
+
 Future<void> updateDemoImagePaths(DatabaseExecutor db) async {
-  for (final (key, _, _, _, _, _) in _films) {
+  for (final (key, _, _, _, _, _) in catalogFilms) {
     await db.update(
       'Film',
       {'poster': seededPosterPath(key)},

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:scene_trace/src/data/catalog_films.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
 import 'package:scene_trace/src/data/seed_data.dart';
@@ -23,7 +24,10 @@ void main() {
       var repo = SceneRepository(db);
       final films = await repo.films();
       final scenes = await repo.scenes();
-      expect(films.where((film) => film.seedKey != null), hasLength(20));
+      expect(
+        films.where((film) => film.seedKey != null),
+        hasLength(catalogFilms.length),
+      );
       expect(scenes.where((scene) => scene.isDemo), hasLength(12));
 
       final userFilmId = await repo.addFilm(
