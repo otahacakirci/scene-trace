@@ -1,0 +1,101 @@
+seed_key,Goosebumps,Melancholic,Heartbreaking,Shocking,Nostalgic,Tense,Mind-blowing,Bittersweet,Inspiring,Joyful,Romantic,Unsettling,Peaceful,Awe,Fear,rationale
+interstellar,20,0,25,0,0,15,10,0,0,0,0,0,0,30,0,Cosmic scale and a father–daughter separation across time; the docking and message scenes give real chills.
+inception,10,10,0,0,0,25,35,0,0,0,0,0,0,20,0,"Layered dream logic and towering set pieces drive relentless momentum, underpinned by a haunting ache of grief and longing."
+fight_club,0,5,0,25,0,15,20,0,0,0,0,35,0,0,0,Restless alienation turns into chaotic rebellion; biting dark energy steadily fractures into disorienting psychological dread.
+blade_runner_2049,0,35,0,0,0,10,0,10,0,0,0,15,0,30,0,"Vast, rain-washed desolation and quiet loneliness; monumental visuals and a restrained score leave a deep, lingering ache."
+truman_show,0,15,0,0,0,0,0,30,20,10,0,25,0,0,0,"Cheerful suburban warmth gradually cracks into eerie paranoia before opening into an uplifting, poignant reach for freedom."
+shawshank,20,5,20,0,0,0,0,15,40,0,0,0,0,0,0,Years of quiet endurance and hard-won friendship through bleak captivity build toward one of cinema's most cathartic releases.
+grand_budapest,0,0,0,0,30,10,0,20,0,40,0,0,0,0,0,"Playful, fast comedy wrapped in longing for a vanished era, with a quietly sad frame story."
+the_pianist,0,15,45,0,0,20,0,0,0,0,0,0,0,10,10,Unflinching grief and fragile survival amid devastation; rare moments of music cut through terror with devastating grace.
+dark_knight,25,0,0,10,0,35,0,0,0,0,0,20,0,10,0,"Escalating moral pressure and unpredictable menace keep every sequence taut, punctuated by soaring, pulse-raising set pieces."
+whiplash,30,0,0,0,0,40,0,0,5,0,0,15,0,0,10,"Breathless, agonizing perfectionism turns rehearsal into psychological warfare, peaking in a ferocious, spine-tingling duel."
+se7en,0,5,0,20,0,30,0,0,0,0,0,35,0,0,10,"Dread builds through grim, rain-soaked investigation; the ending lands as a shock rather than a release."
+pulp_fiction,0,0,0,30,0,25,0,0,0,30,0,15,0,0,0,"Playful banter and swaggering wit collide with sudden, jarring bursts of violence that keep the tone unpredictable throughout."
+prestige,0,0,0,20,0,30,35,0,0,0,0,15,0,0,0,"An obsessive rivalry tightens like a puzzle box; each deceptive layer sharpens the suspense toward a chilling, clever payoff."
+parasite,0,10,0,25,0,30,0,0,0,10,0,25,0,0,0,"Razor-sharp dark humor pivots without warning into suffocating dread and sudden violence, leaving a bitter, hollow aftertaste."
+lilya,0,25,50,0,0,0,0,0,0,0,0,15,0,0,10,"Bleak abandonment and relentless cruelty strip away hope bit by bit, leaving a raw, deeply sorrowful weight long after it ends."
+eternal_sunshine,0,25,15,0,5,0,0,35,0,0,20,0,0,0,0,"Intimate memories of love and heartbreak unravel together, capturing both the sting of loss and the tender urge to hold on."
+matrix,20,0,0,0,0,20,35,0,0,0,0,0,0,25,0,"A dazzling jolt of existential wonder paired with kinetic, stylish action that makes breaking free of illusion feel electric."
+good_will_hunting,0,10,25,0,0,0,0,20,35,10,0,0,0,0,0,Warm humor and fierce intellect mask deep emotional scars; hard-earned vulnerability turns pain into genuine hope and relief.
+green_mile,0,10,45,0,0,0,0,20,0,0,0,10,0,15,0,"Gentle compassion and quiet wonder collide with agonizing injustice, building to a slow, devastating emotional farewell."
+taxi_driver,0,25,0,10,0,20,0,0,0,0,0,40,0,0,5,Sleepless urban alienation festers into claustrophobic obsession; neon-lit loneliness simmers toward an alarming eruption.
+zodiac,0,20,0,10,0,30,0,0,0,0,0,25,0,0,15,Slow-burn obsession and dread; a few chilling encounters and a case that consumes the people chasing it leave a lingering unease.
+arrival,0,0,15,0,0,10,20,25,0,0,0,0,0,30,0,Hushed first-contact wonder slowly unfolds into a luminous meditation on time and loss that lingers with tender ache.
+spirited_away,0,0,0,0,25,0,0,10,0,0,0,15,15,35,0,"Enchanting wonder and dreamlike stillness mingle with eerie moments of being lost, evoking childhood courage and longing."
+in_the_mood_for_love,0,30,0,0,10,0,0,25,0,0,35,0,0,0,0,"Stolen glances, lush music, and unspoken longing create an intoxicating, aching romance defined by restraint and missed chances."
+hereditary,0,0,10,15,0,5,0,0,0,0,0,30,0,0,40,"Raw family grief curdles into suffocating dread and relentless nightmare imagery, punctuated by deeply jolting bursts of terror."
+my_neighbor_totoro,0,0,0,0,20,0,0,0,0,30,0,0,40,10,0,"Sunlit countryside wonder and childhood innocence wrap the story in gentle calm, pure delight, and warm nostalgia."
+kikis_delivery_service,0,0,0,0,20,0,0,5,15,25,0,0,35,0,0,"Breezy seaside skies and small daily victories create a soothing, uplifting warmth tinged with the quiet ache of growing up."
+perfect_days,0,25,0,0,15,0,0,15,0,0,0,0,45,0,0,"Sunlight through leaves, cassette tapes, and unhurried daily rituals evoke deep serenity shadowed by quiet, unspoken solitude."
+paterson,0,20,0,0,0,0,0,20,0,15,0,0,45,0,0,"Quiet poems jotted between ordinary bus routes bring meditative calm, gentle humor, and a tender, wistful stillness."
+straight_story,0,0,0,0,15,0,0,25,20,0,0,0,40,0,0,"An unhurried journey across open highways offers quiet grace, patient kindness, and a deeply moving sense of reconciliation."
+soul,0,0,0,0,0,0,0,20,25,15,0,0,35,5,0,"Playful jazz energy opens into luminous reflection, leaving a serene, heartfelt appreciation for ordinary moments of being alive."
+cinema_paradiso,0,0,20,0,40,0,0,25,0,15,0,0,0,0,0,"A glowing tribute to childhood wonder and first love swells with warm laughter before landing in tender, tearful remembrance."
+stand_by_me,0,15,5,0,40,0,0,25,0,15,0,0,0,0,0,Long summer days and fierce boyhood loyalty mix playful banter with the quiet sadness of knowing childhood is slipping away.
+moonrise_kingdom,0,0,0,0,35,0,0,15,0,25,25,0,0,0,0,"Sun-faded island memories and earnest young love feel whimsical and sweet, underlined by a delicate loneliness."
+back_to_the_future,20,0,0,0,35,15,0,0,0,30,0,0,0,0,0,"Breezy wit, retro charm, and playful momentum build toward a thrilling, triumphant rush that radiates pure adventure."
+et_the_extra_terrestrial,5,0,20,0,35,0,0,0,0,15,0,0,0,25,0,"Childhood magic and moonlit wonder bloom into an unforgettable bond, balancing playful warmth with a deeply tearful farewell."
+toy_story,0,0,0,0,35,10,0,15,10,30,0,0,0,0,0,"Lively wit and playful camaraderie celebrate childhood imagination while touching gently on rivalry, loyalty, and growing up."
+lotr_fellowship,35,0,10,0,0,15,0,0,10,0,0,0,0,30,0,"Mythic vistas and soaring music stir electric chills as fellowship, courage, and looming peril collide across vast lands."
+lotr_return_of_the_king,40,0,15,0,0,0,0,0,20,0,0,0,0,25,0,"Thunderous charges and steadfast devotion deliver wave after wave of spine-tingling triumph before a tearful, grand farewell."
+gladiator,40,0,20,0,0,15,0,0,25,0,0,0,0,0,0,"Grief-fueled resolve and roaring arena confrontations build stirring, chill-inducing defiance carried by noble sacrifice."
+mad_max_fury_road,40,0,0,0,0,30,0,0,10,0,0,0,0,20,0,"Relentless desert velocity, roaring percussion, and breathtaking stunts generate nonstop adrenaline and fierce, exhilarating awe."
+raiders_of_the_lost_ark,35,0,0,0,10,20,0,0,0,25,0,0,0,10,0,"Swashbuckling charm, playful danger, and iconic orchestral swells keep the pulse racing with pure, timeless excitement."
+top_gun_maverick,45,0,0,0,20,20,0,0,15,0,0,0,0,0,0,"Roaring cockpit sequences and hard-won camaraderie trigger pure visceral chills, blending fond echoes of the past with triumph."
+paddington_2,0,0,0,0,10,0,0,0,20,45,0,0,25,0,0,"Boundless kindness, playful slapstick, and gentle storybook charm radiate pure warmth and leave an unmistakable glow."
+amelie,0,0,0,0,15,0,0,0,0,45,25,0,15,0,0,"Playful mischief, sunlit Parisian corners, and shy affection sparkle with infectious delight and tender daydreaming."
+fantastic_mr_fox,0,0,0,0,25,15,0,15,0,45,0,0,0,0,0,"Crisp autumn warmth and dry, clever humor dance through a spirited caper with a quietly poignant reflection on wildness."
+ratatouille,0,0,0,0,15,0,0,0,25,40,0,0,20,0,0,"Sensory delight, gentle humor, and passionate craft celebrate creativity and belonging with a deeply comforting finish."
+superbad,0,0,0,0,25,0,0,20,0,55,0,0,0,0,0,Chaotic laughs and awkward teenage bravado mask genuine affection between best friends facing the bittersweet end of high school.
+groundhog_day,0,0,0,0,0,0,0,15,20,45,20,0,0,0,0,"Sharp comic repetition gradually softens into warmth, empathy, and sincere romance as cynicism gives way to self-discovery."
+monty_python_holy_grail,0,0,0,10,15,0,0,0,0,75,0,0,0,0,0,"Relentless absurdism, deadpan wordplay, and mischievous visual gags deliver pure, unhinged laughter from start to finish."
+some_like_it_hot,0,0,0,0,20,0,0,0,0,55,25,0,0,0,0,"Sparkling dialogue, breathless farcical energy, and playful romantic chemistry keep the mood effortlessly buoyant and charming."
+singin_in_the_rain,0,0,0,0,25,0,0,0,0,50,25,0,0,0,0,"Exuberant choreography, sunny humor, and classic golden-age charm overflow with pure musical happiness and romance."
+sakar_sakir,0,0,0,0,25,0,0,0,0,65,0,0,10,0,0,"Good-hearted clumsiness, lively physical gags, and familiar neighborhood warmth bring effortless laughter and fond nostalgia."
+before_sunrise,0,0,0,0,0,0,0,25,0,15,45,0,15,0,0,"Effortless conversation through quiet nighttime streets sparks intimate connection, warmed by laughter and a fleeting deadline."
+pride_and_prejudice,0,0,0,0,0,0,0,15,0,20,45,0,10,10,0,"Witty sparring, rain-swept longing, and lush pastoral calm swell into breathless romantic tension and heartfelt release."
+portrait_of_a_lady_on_fire,0,20,0,0,0,0,0,25,0,0,40,0,0,15,0,"Measured glances, crackling stillness, and radiant painterly beauty build an intense, aching intimacy that lingers quietly."
+casablanca,0,0,0,0,20,15,0,30,0,0,35,0,0,0,0,"Smoldering devotion, timeless wit, and wartime urgency converge in a noble, achingly bittersweet parting."
+about_time,0,0,15,0,0,0,0,25,0,20,40,0,0,0,0,"Tender affection and sunny family humor gradually deepen into a tearful, deeply moving gratitude for ordinary days."
+wall_e,0,0,0,0,0,0,0,10,0,10,35,0,25,20,0,"Wordless tenderness amid silent ruins and glowing starfields turns a small gesture of care into pure, luminous romance."
+intouchables,0,0,0,0,0,0,0,15,40,35,0,0,10,0,0,Sharp banter and fearless warmth forge an unlikely friendship that replaces heaviness with genuine laughter and renewed vitality.
+rocky,25,0,15,0,0,0,0,0,45,0,15,0,0,0,0,"Humble grit, tender affection, and relentless determination build toward a rousing, chill-inducing triumph of self-respect."
+dead_poets_society,15,0,25,0,25,0,0,0,35,0,0,0,0,0,0,Passionate mentorship and youthful awakening ignite fiery courage before colliding with devastating loss and poignant defiance.
+pursuit_of_happyness,10,0,30,0,0,15,0,0,45,0,0,0,0,0,0,"Relentless financial strain and painful setbacks make every fragile step forward ache until a tearful, hard-won breakthrough."
+its_a_wonderful_life,0,0,15,0,25,0,0,0,40,20,0,0,0,0,0,"Quiet despair and selfless sacrifice open into an overwhelming rush of gratitude, hometown warmth, and enduring hope."
+la_la_land,0,10,0,0,10,0,0,35,0,20,25,0,0,0,0,Dazzling musical euphoria and starry-eyed ambition gently give way to wistful longing for the paths left behind.
+past_lives,0,30,0,0,10,0,0,35,0,0,25,0,0,0,0,"Quiet conversations across decades tenderly weigh fate, identity, and unspoken love without ever raising their voice."
+life_is_beautiful,0,0,30,0,0,0,0,35,10,25,0,0,0,0,0,Playful paternal devotion shields a child with infectious humor even as unbearable cruelty turns laughter into deep sorrow.
+up,0,0,20,0,10,0,0,35,10,25,0,0,0,0,0,"A devastating glimpse of lifelong love gives way to colorful, buoyant adventure that gently heals grief into new purpose."
+another_round,0,25,0,0,0,0,0,35,15,25,0,0,0,0,0,"Exuberant midlife release and boisterous camaraderie fray into quiet vulnerability before ending in a raw, cathartic burst of life."
+once_upon_a_time_in_anatolia,0,40,0,0,0,0,0,10,0,0,0,20,20,10,0,"Vast nighttime steppes and unhurried quiet conversations evoke hypnotic stillness, existential fatigue, and subtle unease."
+kis_uykusu,0,45,0,0,0,15,0,25,0,0,0,15,0,0,0,"Snowbound isolation and razor-sharp moral conversations strip away self-deception, leaving a heavy, wintry emotional chill."
+wild_pear_tree,0,45,0,0,15,10,0,30,0,0,0,0,0,0,0,"Restless youth, provincial longing, and strained family ties unfold in sunlit, lyrical quiet that aches with quiet regret."
+lost_in_translation,0,40,0,0,0,0,0,25,0,0,20,0,15,0,0,"Sleepless neon hotels and gentle, drifting companionship capture tender intimacy born from jet-lagged loneliness."
+her,0,35,0,0,0,0,0,25,0,0,30,0,10,0,0,Warm pastel solitude and intimate voice-only closeness explore modern longing with disarming tenderness and quiet heartbreak.
+babam_ve_oglum,0,0,50,0,15,0,0,20,0,15,0,0,0,0,0,Warm rural family banter and playful childhood affection make generational scars and ultimate farewells hit with overwhelming grief.
+eskiya,0,15,40,0,0,20,0,25,0,0,0,0,0,0,0,"Decades of lost love, loyal brotherhood, and gritty urban danger converge in a deeply sorrowful, unforgettable tragic arc."
+grave_of_the_fireflies,0,25,55,0,0,0,0,15,0,0,0,0,5,0,0,"Fleeting moments of sibling warmth and glowing fireflies heighten an unbearably tender, devastating portrait of wartime loss."
+coco,0,0,35,0,25,0,0,0,15,25,0,0,0,0,0,"Vibrant music, lively humor, and rich family remembrance culminate in a deeply moving, tearful celebration of love across generations."
+space_odyssey_2001,0,0,0,0,0,0,25,0,0,0,0,20,10,45,0,"Hypnotic cosmic silence, monumental imagery, and eerie calm stretch perception into sublime wonder and cold, cerebral unease."
+dune_2021,25,0,0,0,0,20,0,0,0,0,0,10,0,45,0,"Colossal desert scale, thunderous soundscapes, and ominous prophecy immerse the senses in mythic grandeur and mounting peril."
+princess_mononoke,15,15,0,0,0,20,0,0,0,0,0,0,10,40,0,"Ancient forest spirits, fierce conflict, and breathtaking nature balance majestic wonder with sorrowful reverence."
+jurassic_park,25,0,0,0,0,20,0,0,0,0,0,0,0,40,15,Gasping first-sight wonder and soaring orchestral thrills quickly collide with pulse-pounding suspense and primal danger.
+everything_everywhere,0,0,25,0,0,0,35,10,10,20,0,0,0,0,0,Dizzying absurd inventiveness and joyful chaos unexpectedly converge into raw family reconciliation and cathartic tears.
+memento,0,10,0,0,0,25,45,0,0,0,0,20,0,0,0,"Reverse-order disorientation traps attention inside fractured memory, building sharp suspense and bleak, unsettling irony."
+shutter_island,0,15,0,20,0,0,35,0,0,0,0,30,0,0,0,"Storm-lashed paranoia and creeping dread twist steadily toward a jarring, deeply sorrowful psychological revelation."
+oldboy,0,0,15,40,0,20,0,0,0,0,0,25,0,0,0,"Fierce vengeance and hypnotic tension spiral into grim revelations that hit with brutal, unforgettable emotional devastation."
+sixth_sense,0,0,20,35,0,0,0,0,0,0,0,25,0,0,20,Hushed dread and chilling encounters soften into quiet compassion before a stunning realization reframes every earlier moment.
+gone_girl,0,0,0,35,0,30,0,0,0,5,0,30,0,0,0,"Wickedly sharp twists and icy domestic deceit turn a frantic mystery into an absorbing, darkly unsettling game of control."
+incendies,0,15,30,40,0,15,0,0,0,0,0,0,0,0,0,"A quiet search through war-scarred memory unfolds with aching sorrow before delivering a shattering, breathless revelation."
+usual_suspects,0,0,0,45,0,30,20,0,0,0,0,5,0,0,0,"A sly, tightly wound interrogation keeps suspicion shifting at every turn until a masterstroke reversal upends the entire tale."
+shining,0,0,0,10,0,10,0,0,0,0,0,35,0,0,45,"Snowbound silence, uncanny corridors, and creeping madness build relentless dread that erupts into pure, iconic terror."
+alien,0,0,0,5,0,30,0,0,0,0,0,20,0,0,45,"Claustrophobic steel hallways and quiet industrial isolation tighten into suffocating suspense and visceral, unforgiving terror."
+exorcist,0,0,0,10,0,10,0,0,0,0,0,30,0,0,50,"Grim realism and encroaching dread escalate into deeply disturbing, relentless horror that feels raw and inescapable."
+psycho,0,0,0,30,0,25,0,0,0,0,0,10,0,0,35,"Deceptive calm fractures into sudden, nerve-shredding jolts and taut suspense shadowed by eerie isolation."
+get_out,0,0,0,20,0,30,0,0,0,0,0,40,0,0,10,"Polite smiles hide escalating wrongness; taut social paranoia boils over into sharp, jolting terror."
+midsommar,0,0,15,15,0,0,0,0,0,0,0,45,0,0,25,"Blinding daylight and pastoral rituals turn raw grief into hypnotic, surreal dread and deeply jarring horror."
+clockwork_orange,0,0,0,30,0,10,0,0,0,0,0,50,0,0,10,"Stylized cruelty and icy satire provoke persistent moral discomfort, pairing jarring brutality with eerie, clinical detachment."
+twelve_angry_men,15,0,0,0,0,45,0,0,30,0,0,10,0,0,0,Sweltering closed-room argument crackles with sharp friction as reasoned courage steadily cuts through prejudice.
+rear_window,0,0,0,0,0,50,0,0,0,15,15,20,0,0,0,"Playful courtyard banter and witty romance tighten masterfully into breathless, edge-of-the-seat suspense."
+goodfellas,0,0,0,25,0,35,0,0,0,20,0,20,0,0,0,"Intoxicating swagger and lively energy accelerate into paranoid pressure and sudden, ruthless bursts of violence."
