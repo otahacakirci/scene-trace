@@ -3,7 +3,8 @@ import 'compare_engine.dart';
 import 'reference_profiles.dart';
 
 /// Builds the comparison catalog from the journal: every film, its published
-/// scenes (drafts never count) and its reference profile, if it has one.
+/// scenes (drafts never count; demo scenes are marked as samples) and its
+/// reference profile, if it has one.
 Future<List<CompareFilm>> loadCompareCatalog(SceneStore store) async {
   final summaries = await store.filmSummaries();
   final journal = await store.journal();
@@ -19,7 +20,11 @@ Future<List<CompareFilm>> loadCompareCatalog(SceneStore store) async {
       if (tag.id == entry.scene.primaryTagId) primary = e;
     }
     (byFilm[entry.scene.filmId] ??= []).add(
-      CompareScene(emotions: emotions, primary: primary),
+      CompareScene(
+        emotions: emotions,
+        primary: primary,
+        sample: entry.scene.isDemo,
+      ),
     );
   }
   return [

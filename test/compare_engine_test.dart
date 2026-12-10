@@ -12,8 +12,9 @@ const _standOut = 0.10;
 
 int _e(String name) => compareEmotions.indexOf(name);
 
-/// 20 films with real reference profiles. Every other film gets synthetic
-/// scenes (1 to 7 of them), so the catalog mixes logged, early and
+/// Films with real reference profiles. Every other film gets synthetic
+/// scenes (1 to 7 of them), and every fourth film's scenes are the app's
+/// sample scenes, so the catalog mixes the user's own, sample, early and
 /// reference-only films, ties included.
 List<CompareFilm> _catalog([int size = 20]) {
   final keys = referenceProfiles.keys.take(size).toList();
@@ -39,6 +40,7 @@ List<CompareFilm> _catalog([int size = 20]) {
                     return CompareScene(
                       emotions: {primary, extra}.toList(),
                       primary: primary,
+                      sample: i % 4 == 0,
                     );
                   }(),
               ]
@@ -60,13 +62,6 @@ Iterable<List<int>> _combos(int n, int k, [int start = 0]) sync* {
 }
 
 int _ties(CompareFilm f) {
-  if (f.isMine) {
-    final counts = [
-      for (var e = 0; e < compareEmotions.length; e++) f.presence(e),
-    ];
-    final top = counts.reduce(math.max);
-    return counts.where((c) => c == top).length;
-  }
   final top = f.display.reduce(math.max);
   return f.display.where((x) => (x - top).abs() < 1e-9).length;
 }
@@ -108,12 +103,30 @@ final _rules = <String, bool Function(Story)>{
   'films with 1-2 scenes never get "you vs everyone"': (s) => s.cards
       .where((c) => c.kind == StoryKind.youVsEveryone)
       .every((c) => !s.films[c.posters.first].isEarly),
-  'no "you felt" when no film has scenes': (s) =>
-      s.films.any((f) => f.isMine) ||
+  'no "you felt" unless the user logged scenes for a film': (s) =>
+      s.films.any((f) => f.isYours) ||
       !RegExp(
-        r'you felt|made you feel|You mostly felt',
+        r'you felt|made you feel|You mostly felt|your scenes|from your journal',
         caseSensitive: false,
       ).hasMatch(s.cards.map((c) => c.plainText).join(' ')),
+  'sample scenes are always called sample scenes': (s) =>
+      !s.films.any((f) => f.isSample) ||
+      s.cards.first.plainText.contains('sample scenes'),
+  '"you vs everyone" only for films the user logged': (s) => s.cards
+      .where((c) => c.kind == StoryKind.youVsEveryone)
+      .every((c) => s.films[c.posters.first].isYours),
+  'the main emotion is the top of what the screen shows': (s) => s.films.every(
+    (f) => f.mainSet.every((e) => f.display[e] == f.display.reduce(math.max)),
+  ),
+  'the alike percentage is computed from what the screen shows': (s) {
+    final sims = [
+      for (var i = 0; i < s.films.length; i++)
+        for (var j = i + 1; j < s.films.length; j++)
+          similarity(s.films[i].display, s.films[j].display),
+    ];
+    return (s.maxSim - sims.reduce(math.max)).abs() < 1e-12 &&
+        (s.minSim - sims.reduce(math.min)).abs() < 1e-12;
+  },
   'scattered story never says "what they share"': (s) =>
       s.type != StoryType.scattered ||
       s.cards.every((c) => c.kicker != 'WHAT THEY SHARE'),
@@ -207,7 +220,7 @@ void main() {
       scenes: [
         CompareScene(emotions: [_e('Tense'), _e('Awe')], primary: _e('Tense')),
         CompareScene(emotions: [_e('Awe'), _e('Tense')], primary: _e('Awe')),
-        CompareScene(emotions: [_e('Tense'), _e('Awe')], primary: _e('Tense')),
+        CompareScene(emotions: [_e('Tense'), _e('Awe')]),
       ],
     );
     expect(film.mainSet, [_e('Tense'), _e('Awe')]);
@@ -223,6 +236,91 @@ void main() {
       (c) => c.posters.contains(0) && c.kind == StoryKind.film,
     );
     expect(card.plainText, contains('Tie is equally'));
+  });
+
+  test('the main emotion follows the shown mix, not scene counts', () {
+    // Tense is primary in all three scenes, Awe secondary: the screen shows
+    // Tense 60%, Awe 40%, so the main emotion is Tense alone, not a tie.
+    final film = CompareFilm(
+      id: 1,
+      title: 'Mix',
+      poster: '',
+      scenes: [
+        for (var k = 0; k < 3; k++)
+          CompareScene(
+            emotions: [_e('Tense'), _e('Awe')],
+            primary: _e('Tense'),
+          ),
+      ],
+    );
+    expect(film.display[_e('Tense')], closeTo(0.6, 1e-9));
+    expect(film.mainSet, [_e('Tense')]);
+  });
+
+  test('one Joyful scene is compared as shown, not smoothed into twins', () {
+    // Çağın's example: Se7en with a single Joyful scene next to Zodiac.
+    final se7en = CompareFilm(
+      id: 1,
+      title: 'Se7en',
+      poster: '',
+      scenes: [
+        CompareScene(emotions: [_e('Joyful')], primary: _e('Joyful')),
+      ],
+      referencePercent: referenceProfiles['se7en'],
+    );
+    final zodiac = CompareFilm(
+      id: 2,
+      title: 'Zodiac',
+      poster: '',
+      scenes: const [],
+      referencePercent: referenceProfiles['zodiac'],
+    );
+    expect(se7en.display[_e('Joyful')], 1);
+    final story = buildStory([se7en, zodiac]);
+    expect(story.type, isNot(StoryType.twins));
+    expect(story.maxSim, similarity(se7en.display, zodiac.display));
+    expect(
+      story.cards.map((c) => c.plainText).join(' '),
+      contains('Early read: Se7en has only 1 scene'),
+    );
+  });
+
+  test('sample scenes count as data but never as the user\'s', () {
+    CompareFilm film(int id, String key, {bool sample = true}) => CompareFilm(
+      id: id,
+      title: key,
+      poster: '',
+      referencePercent: referenceProfiles[key],
+      scenes: [
+        for (var k = 0; k < 3; k++)
+          CompareScene(
+            emotions: [_e('Tense'), _e('Unsettling')],
+            primary: _e('Tense'),
+            sample: sample,
+          ),
+      ],
+    );
+    final story = buildStory([film(1, 'se7en'), film(2, 'zodiac')]);
+    final text = story.cards.map((c) => c.plainText).join(' ');
+    expect(story.films.every((f) => f.isSample && !f.isYours), isTrue);
+    expect(text, contains('2 from sample scenes'));
+    expect(text, contains('3 sample scenes'));
+    expect(text, isNot(contains('your journal.')));
+    expect(text, isNot(contains('You felt')));
+    expect(story.cards.any((c) => c.kind == StoryKind.youVsEveryone), isFalse);
+
+    // Once the user logs a scene, only their scenes count.
+    final mixed = CompareFilm(
+      id: 3,
+      title: 'Mixed',
+      poster: '',
+      scenes: [
+        ...film(9, 'se7en').scenes,
+        CompareScene(emotions: [_e('Joyful')], primary: _e('Joyful')),
+      ],
+    );
+    expect(mixed.isYours, isTrue);
+    expect(mixed.scenes, hasLength(1));
   });
 
   test('drafts and custom-only scenes do not count', () {
