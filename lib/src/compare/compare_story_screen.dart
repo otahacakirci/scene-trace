@@ -221,13 +221,23 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Center(
-                  child: SingleChildScrollView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: _StoryCardView(
-                      key: ValueKey(_index),
-                      card: card,
-                      films: films,
-                      enter: _enter,
+                  // Long cards (large text) scroll; the story pauses while
+                  // the user reads. Short cards do not take the drag, so a
+                  // downward swipe still closes the story.
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      if (n is ScrollStartNotification) _pauseControllers();
+                      if (n is ScrollEndNotification) _resumeControllers();
+                      return false;
+                    },
+                    child: SingleChildScrollView(
+                      key: ValueKey('story-scroll-$_index'),
+                      child: _StoryCardView(
+                        key: ValueKey(_index),
+                        card: card,
+                        films: films,
+                        enter: _enter,
+                      ),
                     ),
                   ),
                 ),
@@ -934,7 +944,7 @@ class _SimilarSheet extends StatelessWidget {
                               [
                                 ...item.why.map((e) => compareEmotions[e]),
                                 item.film.isMine
-                                    ? scenesWord(item.film.scenes.length)
+                                    ? item.film.sceneLabel
                                     : 'reference',
                               ].join(' · '),
                               style: const TextStyle(

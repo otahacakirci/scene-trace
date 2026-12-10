@@ -24,6 +24,7 @@ JournalScene _scene(
   Film film,
   List<EmotionTag> tags, {
   bool draft = false,
+  bool demo = false,
 }) => JournalScene(
   scene: SceneEntry(
     id: id,
@@ -36,7 +37,7 @@ JournalScene _scene(
     isDraft: draft,
     createdAt: DateTime(2026),
     imagePath: null,
-    isDemo: false,
+    isDemo: demo,
     seedKey: null,
   ),
   film: film,
@@ -56,6 +57,7 @@ class CompareStore extends Fake implements SceneStore {
     _scene(3, interstellar, [_tense, _awe]),
     _scene(4, interstellar, [_awe], draft: true),
     _scene(5, homeMovie, [_custom]),
+    _scene(6, zodiac, [_tense], demo: true),
   ];
 
   @override
@@ -84,8 +86,9 @@ Future<void> _open(
   WidgetTester tester,
   CompareStore store, {
   int? initial,
+  Size size = const Size(420, 900),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(420, 900));
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MaterialApp(
@@ -112,6 +115,22 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+/// Scrolls the selection screen until [key] is on screen, then taps it.
+Future<void> _tapKey(
+  WidgetTester tester,
+  String key, {
+  double delta = 150,
+}) async {
+  await tester.scrollUntilVisible(
+    find.byKey(Key(key)),
+    delta,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pump();
+}
+
 void main() {
   testWidgets('selection shows data source and blocks films without data', (
     tester,
@@ -122,17 +141,15 @@ void main() {
     expect(find.text('Compare films'), findsOneWidget);
     // Draft does not count: 3 scenes, not 4.
     expect(find.text('3 scenes'), findsOneWidget);
-    expect(find.text('Reference profile'), findsNWidgets(2));
+    // A demo scene is labelled as a sample, never as the user's.
+    expect(find.text('1 sample scene'), findsOneWidget);
+    expect(find.text('Reference profile'), findsOneWidget);
     // Only a custom tag and no reference profile: not comparable.
     expect(find.text('No emotion data yet'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('compare-film-3')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('compare-film-3')));
-    await tester.pump();
+    await _tapKey(tester, 'compare-film-3');
     expect(find.text('Select 2 to 5 films'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('compare-mine-only')));
-    await tester.pump();
+    await _tapKey(tester, 'compare-mine-only', delta: -150);
     expect(find.text('1 films with your scenes'), findsOneWidget);
     expect(find.text('Se7en'), findsNothing);
   });
@@ -179,5 +196,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Compare films'), findsOneWidget);
+  });
+
+  testWidgets('with large text, long cards scroll and nothing overflows', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = CompareStore();
+    await _open(tester, store, initial: 1, size: const Size(360, 740));
+    await _tapKey(tester, 'compare-film-2');
+    await _tapKey(tester, 'compare-film-4');
+    await tester.tap(find.byKey(const Key('compare-go')));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    var scrolled = 0;
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 2));
+      final scroll = find.byWidgetPredicate(
+        (w) =>
+            w is SingleChildScrollView && '${w.key}'.contains('story-scroll'),
+      );
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: scroll, matching: find.byType(Scrollable)),
+          )
+          .position;
+      if (position.maxScrollExtent > 0) {
+        await tester.drag(scroll, const Offset(0, -2000));
+        await tester.pump();
+        expect(position.pixels, position.maxScrollExtent);
+        // Still on the same card: scrolling neither closes nor skips it.
+        expect(find.byKey(const Key('compare-go')), findsNothing);
+        scrolled++;
+      }
+      if (find.byKey(const Key('story-done')).evaluate().isNotEmpty) break;
+      await tester.tapAt(const Offset(340, 200));
+    }
+    expect(find.text('SUMMARY'), findsOneWidget);
+    expect(scrolled, greaterThan(0));
   });
 }

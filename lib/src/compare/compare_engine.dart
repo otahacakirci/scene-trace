@@ -1,10 +1,13 @@
 // Film Comparison: pure Dart. No Flutter or database imports, so every rule
 // here can be unit tested over all possible selections.
 //
-// One measure on screen (D), one measure in the background (P):
-//   D = the user's own scenes for a logged film, the reference profile otherwise.
-//   P = (n * own + lambda * reference) / (n + lambda); used only for
-//       similarity percentages and the "similar films" ranking.
+// One measure everywhere: D = the film's own scenes if it has any, its
+// reference profile otherwise. Main emotions, percentages, story types and
+// the similar-films ranking all come from D, so what the screen shows and
+// what the story claims never disagree.
+//
+// Scenes come from the user's journal or, on a fresh install, from the
+// app's sample scenes. Sample scenes are never described as the user's.
 import 'dart:math' as math;
 
 const compareEmotions = [
@@ -30,7 +33,6 @@ const maxCompareFilms = 5;
 /// Story thresholds. Tests use their own fixed copies of these numbers.
 abstract final class CompareRules {
   static const alpha = 0.6; // weight of a scene's primary emotion
-  static const lambda = 4.0; // reference weight while few scenes are logged
   static const twins = 0.6; // every pair at least this alike
   static const scattered = 0.3; // even the closest pair below this
   static const standOut = 0.10; // lead over every other film
@@ -43,13 +45,20 @@ abstract final class CompareRules {
 }
 
 class CompareScene {
-  const CompareScene({required this.emotions, this.primary});
+  const CompareScene({
+    required this.emotions,
+    this.primary,
+    this.sample = false,
+  });
 
   /// Indices into [compareEmotions]. Custom tags are left out.
   final List<int> emotions;
 
   /// Null when the primary tag is a custom tag.
   final int? primary;
+
+  /// A demo scene that ships with the app, not one the user logged.
+  final bool sample;
 
   List<double> get vector {
     final v = List<double>.filled(compareEmotions.length, 0);
@@ -84,8 +93,17 @@ class CompareFilm {
     this.year = 0,
     required List<CompareScene> scenes,
     List<int>? referencePercent,
-  }) : scenes = scenes.where((s) => s.emotions.isNotEmpty).toList(),
+  }) : scenes = _usable(scenes),
+       isSample = _usable(scenes).any((s) => s.sample),
        reference = referencePercent?.map((x) => x / 100).toList();
+
+  /// The user's own scenes win; sample scenes are used only when the user
+  /// has logged nothing for the film.
+  static List<CompareScene> _usable(List<CompareScene> all) {
+    final tagged = all.where((s) => s.emotions.isNotEmpty).toList();
+    final own = tagged.where((s) => !s.sample).toList();
+    return own.isNotEmpty ? own : tagged;
+  }
 
   final int id;
   final String title;
@@ -95,9 +113,16 @@ class CompareFilm {
 
   /// Published scenes that carry at least one of the standard emotions.
   final List<CompareScene> scenes;
+
+  /// True when [scenes] are the app's sample scenes, not the user's.
+  final bool isSample;
   final List<double>? reference;
 
+  /// Has scene data (the user's or sample scenes).
   bool get isMine => scenes.isNotEmpty;
+
+  /// Has scenes the user logged.
+  bool get isYours => isMine && !isSample;
   bool get isEarly => isMine && scenes.length < CompareRules.earlyBelow;
   bool get canCompare => isMine || reference != null;
 
@@ -113,21 +138,13 @@ class CompareFilm {
     return v;
   }
 
-  /// What the screen shows.
+  /// What the screen shows and what every claim is based on.
   List<double> get display => isMine ? raw : reference!;
 
-  /// Background profile for similarity.
-  late final List<double> profile = _profile();
-  List<double> _profile() {
-    final ref = reference;
-    if (!isMine) return ref!;
-    if (ref == null) return raw;
-    final n = scenes.length.toDouble();
-    return [
-      for (var i = 0; i < ref.length; i++)
-        (n * raw[i] + CompareRules.lambda * ref[i]) / (n + CompareRules.lambda),
-    ];
-  }
+  /// "3 scenes", or "3 sample scenes" for the app's demo data.
+  String get sceneLabel => isSample
+      ? '${scenes.length} sample scene${scenes.length == 1 ? '' : 's'}'
+      : scenesWord(scenes.length);
 
   int presence(int emotion) =>
       scenes.where((s) => s.emotions.contains(emotion)).length;
@@ -136,19 +153,16 @@ class CompareFilm {
       ? presence(emotion) / scenes.length >= CompareRules.strongMine
       : reference![emotion] >= CompareRules.strongReference;
 
-  /// The film's main emotion(s). Ties are all returned, never hidden.
+  /// The film's main emotion(s): the top of [display]. Ties are all
+  /// returned, never hidden.
   late final List<int> mainSet = _mainSet();
   List<int> _mainSet() {
-    final all = List.generate(compareEmotions.length, (i) => i);
-    if (isMine) {
-      final counts = all.map(presence).toList();
-      final top = counts.reduce(math.max);
-      return all.where((i) => counts[i] == top).toList()
-        ..sort((a, b) => raw[b].compareTo(raw[a]));
-    }
-    final ref = reference!;
-    final top = ref.reduce(math.max);
-    return all.where((i) => (ref[i] - top).abs() < 1e-9).toList();
+    final d = display;
+    final top = d.reduce(math.max);
+    return [
+      for (var i = 0; i < d.length; i++)
+        if ((d[i] - top).abs() < 1e-9) i,
+    ];
   }
 }
 
@@ -409,19 +423,25 @@ Story buildStory(List<CompareFilm> fs) {
   final M = [for (final f in fs) f.mainSet];
   final logged = idx.where((i) => fs[i].isMine).toList();
   final refOnly = idx.where((i) => !fs[i].isMine).toList();
-  final allMine = logged.length == n, noneMine = logged.isEmpty;
+  final yours = idx.where((i) => fs[i].isYours).toList();
+  final samples = idx.where((i) => fs[i].isSample).toList();
+  final notYours = idx.where((i) => !fs[i].isYours).toList();
+  final allYours = yours.length == n, noneMine = logged.isEmpty;
   final cards = <StoryCard>[];
   final claims = <MainClaim>[];
   void claim(int i) =>
       claims.add(MainClaim(i, cards.length, M[i], fs[i].isEarly));
   String t(int i) => fs[i].title;
-  String srcOf(int i) => fs[i].isMine ? 'your scenes' : 'reference profile';
+  String srcOf(int i) => fs[i].isYours
+      ? 'your scenes'
+      : fs[i].isSample
+      ? 'sample scenes'
+      : 'reference profile';
 
   // Similarity and story type
   final pairs = <(int, int, double)>[
     for (var i = 0; i < n; i++)
-      for (var j = i + 1; j < n; j++)
-        (i, j, similarity(fs[i].profile, fs[j].profile)),
+      for (var j = i + 1; j < n; j++) (i, j, similarity(D[i], D[j])),
   ]..sort((a, b) => b.$3.compareTo(a.$3));
   final (ai, aj, aSim) = pairs.first;
   final (bi, bj, bSim) = pairs.last;
@@ -444,12 +464,18 @@ Story buildStory(List<CompareFilm> fs) {
         return gaps[e] >= CompareRules.standOut ? StandOut(e, gaps[e]) : null;
       }(),
   ];
-  List<String> pairSrc(int i, int j) => fs[i].isMine == fs[j].isMine
-      ? const []
-      : ['ⓘ ${t(i)}: ${srcOf(i)} · ${t(j)}: ${srcOf(j)}'];
+  List<String> pairSrc(int i, int j) => [
+    if (srcOf(i) != srcOf(j)) 'ⓘ ${t(i)}: ${srcOf(i)} · ${t(j)}: ${srcOf(j)}',
+    for (final k in [i, j])
+      if (fs[k].isEarly)
+        'Early read: ${t(k)} has only ${fs[k].sceneLabel} so far.',
+  ];
   String subFor(int i) => fs[i].isMine
-      ? '${scenesWord(fs[i].scenes.length)}${fs[i].isEarly ? ' · early read' : ''}'
+      ? '${fs[i].sceneLabel}${fs[i].isEarly ? ' · early read' : ''}'
       : 'Reference profile';
+  final sampleNote = samples.isEmpty
+      ? null
+      : 'ⓘ Sample scenes come with the app. They are not your entries.';
 
   // 1) Intro
   cards.add(
@@ -460,18 +486,21 @@ Story buildStory(List<CompareFilm> fs) {
       layout: PosterLayout.fan,
       posters: idx,
       headline: rich(
-        allMine
+        allYours
             ? 'How do these $n films make you feel?'
             : noneMine
             ? 'How do these $n films usually make people feel?'
-            : 'How do these $n films feel, to you and to others?',
+            : yours.isNotEmpty
+            ? 'How do these $n films feel, to you and to others?'
+            : 'How do these $n films feel?',
       ),
       notes: [
-        allMine
+        allYours
             ? '${n == 2 ? 'Both' : 'All $n'} are from your journal.'
             : noneMine
             ? 'None of these are in your journal yet, so we use reference profiles.'
-            : '${logged.length} from your journal, ${refOnly.length} from reference profiles.',
+            : '${listNames([if (yours.isNotEmpty) '${yours.length} from your journal', if (samples.isNotEmpty) '${samples.length} from sample scenes', if (refOnly.isNotEmpty) '${refOnly.length} from reference profiles'])}.',
+        ?sampleNote,
       ],
     ),
   );
@@ -495,7 +524,7 @@ Story buildStory(List<CompareFilm> fs) {
                 : 'Even the closest pair, **${t(ai)}** and **${t(aj)}**, is only ${pct(aSim)}% alike.',
           ),
           notes: [
-            'Each one pulls ${allMine ? 'you' : 'people'} somewhere different. Here is where.',
+            'Each one pulls ${allYours ? 'you' : 'people'} somewhere different. Here is where.',
             ...pairSrc(ai, aj),
           ],
         ),
@@ -552,7 +581,7 @@ Story buildStory(List<CompareFilm> fs) {
           }))
           .first;
   final cnt = strongCount[ce];
-  final verb = allMine ? 'made you feel' : 'share';
+  final verb = allYours ? 'made you feel' : 'share';
   String? shareHead;
   if (cnt == n) {
     shareHead = '${n == 2 ? 'Both' : 'All $n'} films $verb';
@@ -585,7 +614,7 @@ Story buildStory(List<CompareFilm> fs) {
               dimmed: !sharing[i],
               trailing: rich(
                 fs[i].isMine
-                    ? '**${fs[i].presence(ce)}** of ${scenesWord(fs[i].scenes.length)}'
+                    ? '**${fs[i].presence(ce)}** of ${fs[i].sceneLabel}'
                     : '**${strength(D[i][ce])}** · reference',
               ),
             ),
@@ -603,7 +632,10 @@ Story buildStory(List<CompareFilm> fs) {
     }
     final c = f.presence(ms.first);
     if (f.isEarly) {
-      return 'Early read: based on only ${scenesWord(f.scenes.length)} ($c of ${f.scenes.length}). Log more for a clearer picture.';
+      return 'Early read: based on only ${f.sceneLabel} ($c of ${f.scenes.length}). Log more for a clearer picture.';
+    }
+    if (f.isSample) {
+      return '${ms.length > 1 ? 'Each one appears' : 'It appears'} in **$c of the ${f.sceneLabel}**.';
     }
     return 'You felt ${ms.length > 1 ? 'each' : 'it'} in **$c of your ${scenesWord(f.scenes.length)}**.';
   }
@@ -638,7 +670,11 @@ Story buildStory(List<CompareFilm> fs) {
           bigTags: ms,
           lead: rich(mainLine(i)),
           lead2: out,
-          notes: [...outNotes, if (!fs[i].isMine) referenceNote],
+          notes: [
+            ...outNotes,
+            if (!fs[i].isMine) referenceNote,
+            if (fs[i].isSample) ?sampleNote,
+          ],
           similar: SimilarToFilm(i),
         ),
       );
@@ -666,7 +702,7 @@ Story buildStory(List<CompareFilm> fs) {
                   : rich('stands out for {g${standOut[i]!.emotion}}'),
             ),
         ],
-        notes: [if (refOnly.isNotEmpty) referenceNote],
+        notes: [if (refOnly.isNotEmpty) referenceNote, ?sampleNote],
       ),
     );
   }
@@ -694,7 +730,7 @@ Story buildStory(List<CompareFilm> fs) {
 
   // 6) You vs everyone: logged films with at least 3 scenes and a reference
   final eligible =
-      logged.where((i) => !fs[i].isEarly && fs[i].reference != null).map((i) {
+      yours.where((i) => !fs[i].isEarly && fs[i].reference != null).map((i) {
         final ref = fs[i].reference!;
         return (
           i: i,
@@ -736,22 +772,22 @@ Story buildStory(List<CompareFilm> fs) {
     );
   }
 
-  // 7) Invite: films with no scenes yet
-  if (refOnly.isNotEmpty) {
+  // 7) Invite: films the user has not logged yet
+  if (notYours.isNotEmpty) {
     cards.add(
       StoryCard(
         kind: StoryKind.invite,
         kicker: 'MAKE IT YOURS',
-        background: refOnly,
+        background: notYours,
         layout: PosterLayout.pair,
-        posters: refOnly.take(2).toList(),
+        posters: notYours.take(2).toList(),
         headline: rich(
-          '${listNames([for (final i in refOnly) t(i)])} ${refOnly.length == 1 ? 'is' : 'are'} not in your journal yet.',
+          '${listNames([for (final i in notYours) t(i)])} ${notYours.length == 1 ? 'is' : 'are'} not in your journal yet.',
         ),
         lead: rich(
           'Log a scene and this comparison will show how **you** feel, not just everyone else.',
         ),
-        inviteFilm: refOnly.first,
+        inviteFilm: notYours.first,
       ),
     );
   }
@@ -832,23 +868,23 @@ SimilarList similarFilms(
       subtitle = 'Ranked by how strongly they bring it out';
       ranked = [
         for (final f in pool)
-          if (f.profile[emotion] >= CompareRules.strongReference)
-            SimilarFilm(f, f.profile[emotion], strength(f.profile[emotion]), [
+          if (f.display[emotion] >= CompareRules.strongReference)
+            SimilarFilm(f, f.display[emotion], strength(f.display[emotion]), [
               emotion,
             ]),
       ];
     case SimilarToFilm(:final film):
-      final p = story.films[film].profile;
+      final p = story.films[film].display;
       title = 'Films like ${story.films[film].title}';
       subtitle = 'Ranked by how alike they feel';
       ranked = [
         for (final f in pool)
-          if (similarity(f.profile, p) case final s
+          if (similarity(f.display, p) case final s
               when s >= CompareRules.similarFloor)
-            SimilarFilm(f, s, '${pct(s)}%', _shared(f.profile, p)),
+            SimilarFilm(f, s, '${pct(s)}%', _shared(f.display, p)),
       ];
     case SimilarToGroup():
-      final ps = story.films.map((f) => f.profile).toList();
+      final ps = story.films.map((f) => f.display).toList();
       final mix = [
         for (var e = 0; e < compareEmotions.length; e++)
           ps.fold(0.0, (s, p) => s + p[e]) / ps.length,
@@ -857,9 +893,9 @@ SimilarList similarFilms(
       subtitle = 'Closest to the mix of your selected films';
       ranked = [
         for (final f in pool)
-          if (similarity(f.profile, mix) case final s
+          if (similarity(f.display, mix) case final s
               when s >= CompareRules.similarFloor)
-            SimilarFilm(f, s, '${pct(s)}%', _shared(f.profile, mix)),
+            SimilarFilm(f, s, '${pct(s)}%', _shared(f.display, mix)),
       ];
   }
   ranked.sort((a, b) => b.score.compareTo(a.score));

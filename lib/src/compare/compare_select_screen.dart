@@ -115,11 +115,11 @@ class _CompareSelectScreenState extends State<CompareSelectScreen> {
   @override
   Widget build(BuildContext context) {
     final query = _search.text.trim().toLowerCase();
-    final mine = _films.where((f) => f.isMine).length;
+    final mine = _films.where((f) => f.isYours).length;
     final visible = _films
         .where(
           (f) =>
-              (!_mineOnly || f.isMine) &&
+              (!_mineOnly || f.isYours) &&
               (f.title.toLowerCase().contains(query) ||
                   f.director.toLowerCase().contains(query)),
         )
@@ -148,90 +148,103 @@ class _CompareSelectScreenState extends State<CompareSelectScreen> {
                 ],
               ),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'Search films or directors...',
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('All films'),
-                        selected: !_mineOnly,
-                        onSelected: (_) => setState(() => _mineOnly = false),
-                      ),
-                      ChoiceChip(
-                        key: const Key('compare-mine-only'),
-                        label: const Text('My scenes only'),
-                        selected: _mineOnly,
-                        onSelected: (_) => setState(() => _mineOnly = true),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Text(
-                    _mineOnly
-                        ? '${visible.length} films with your scenes'
-                        : '${visible.length} films · $mine with your scenes',
-                    style: const TextStyle(color: SceneColors.muted),
-                  ),
-                ),
-                Expanded(
-                  child: visible.isEmpty
-                      ? Center(
-                          child: Text(
-                            _mineOnly && mine == 0
-                                ? 'Log a scene to compare your own feelings.'
-                                : 'No matching films.',
-                            style: const TextStyle(color: SceneColors.muted),
+          // One scroll view: with large text the search and filters scroll
+          // away with the grid instead of squeezing it.
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 700 ? 4 : 2;
+                final cardWidth =
+                    (constraints.maxWidth - 32 - (columns - 1) * 12) / columns;
+                final metaHeight =
+                    MediaQuery.textScalerOf(context).scale(120) + 16;
+                return CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: TextField(
+                          controller: _search,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            hintText: 'Search films or directors...',
+                            prefixIcon: Icon(Icons.search),
                           ),
-                        )
-                      : LayoutBuilder(
-                          builder: (context, constraints) {
-                            final columns = constraints.maxWidth >= 700 ? 4 : 2;
-                            final cardWidth =
-                                (constraints.maxWidth -
-                                    32 -
-                                    (columns - 1) * 12) /
-                                columns;
-                            final metaHeight =
-                                MediaQuery.textScalerOf(context).scale(120) +
-                                16;
-                            return GridView.builder(
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: columns,
-                                    mainAxisSpacing: 16,
-                                    crossAxisSpacing: 12,
-                                    mainAxisExtent:
-                                        cardWidth * 3 / 2 + metaHeight,
-                                  ),
-                              itemCount: visible.length,
-                              itemBuilder: (_, i) => _SelectableFilmCard(
-                                film: visible[i],
-                                selected: _selected.contains(visible[i].id),
-                                onTap: () => _toggle(visible[i]),
-                              ),
-                            );
-                          },
                         ),
-                ),
-              ],
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ChoiceChip(
+                              label: const Text('All films'),
+                              selected: !_mineOnly,
+                              onSelected: (_) =>
+                                  setState(() => _mineOnly = false),
+                            ),
+                            ChoiceChip(
+                              key: const Key('compare-mine-only'),
+                              label: const Text('My scenes only'),
+                              selected: _mineOnly,
+                              onSelected: (_) =>
+                                  setState(() => _mineOnly = true),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: Text(
+                          _mineOnly
+                              ? '${visible.length} films with your scenes'
+                              : '${visible.length} films · $mine with your scenes',
+                          style: const TextStyle(color: SceneColors.muted),
+                        ),
+                      ),
+                    ),
+                    if (visible.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              _mineOnly && mine == 0
+                                  ? 'Log a scene to compare your own feelings.'
+                                  : 'No matching films.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: SceneColors.muted),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        sliver: SliverGrid.builder(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                mainAxisSpacing: 16,
+                                crossAxisSpacing: 12,
+                                mainAxisExtent: cardWidth * 3 / 2 + metaHeight,
+                              ),
+                          itemCount: visible.length,
+                          itemBuilder: (_, i) => _SelectableFilmCard(
+                            film: visible[i],
+                            selected: _selected.contains(visible[i].id),
+                            onTap: () => _toggle(visible[i]),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
       bottomNavigationBar: SafeArea(
         child: Container(
@@ -278,7 +291,7 @@ class _SelectableFilmCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = film.canCompare;
     final status = film.isMine
-        ? scenesWord(film.scenes.length)
+        ? film.sceneLabel
         : enabled
         ? 'Reference profile'
         : 'No emotion data yet';
@@ -352,7 +365,7 @@ class _SelectableFilmCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: film.isMine
+                        color: film.isYours
                             ? SceneColors.amber
                             : SceneColors.muted,
                         fontSize: 12,
