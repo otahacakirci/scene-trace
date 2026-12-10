@@ -56,88 +56,126 @@ class _FilmPickerScreenState extends State<FilmPickerScreen> {
     var director = '';
     var year = '';
     var runtime = '';
+    var saving = false;
+    String? saveError;
     final formKey = GlobalKey<FormState>();
     final created = await showDialog<Film>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Add a film'),
-        content: SingleChildScrollView(
-          child: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  onChanged: (value) => title = value,
-                  decoration: const InputDecoration(labelText: 'Title'),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'Required' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  onChanged: (value) => director = value,
-                  decoration: const InputDecoration(labelText: 'Director'),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'Required' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  onChanged: (value) => year = value,
-                  decoration: const InputDecoration(labelText: 'Year'),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) {
-                    final n = int.tryParse(v ?? '');
-                    return n == null || n < 1888 || n > 2100
-                        ? 'Enter a valid year'
-                        : null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  onChanged: (value) => runtime = value,
-                  decoration: const InputDecoration(
-                    labelText: 'Runtime (minutes, optional)',
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Add a film'),
+          content: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    onChanged: (value) => title = value,
+                    decoration: const InputDecoration(labelText: 'Title'),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) =>
-                      v != null && v.isNotEmpty && (int.tryParse(v) ?? 0) < 1
-                      ? 'Enter a positive runtime'
-                      : null,
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    onChanged: (value) => director = value,
+                    decoration: const InputDecoration(labelText: 'Director'),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    onChanged: (value) => year = value,
+                    decoration: const InputDecoration(labelText: 'Year'),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: (v) {
+                      final n = int.tryParse(v ?? '');
+                      return n == null || n < 1888 || n > 2100
+                          ? 'Enter a valid year'
+                          : null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    onChanged: (value) => runtime = value,
+                    decoration: const InputDecoration(
+                      labelText: 'Runtime (minutes, optional)',
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: (v) =>
+                        v != null && v.isNotEmpty && (int.tryParse(v) ?? 0) < 1
+                        ? 'Enter a positive runtime'
+                        : null,
+                  ),
+                  if (saveError != null) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        saveError!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: saving
+                  ? null
+                  : () async {
+                      if (saving) return;
+                      if (!formKey.currentState!.validate()) return;
+                      setDialogState(() {
+                        saving = true;
+                        saveError = null;
+                      });
+                      try {
+                        final id = await widget.repository.addFilm(
+                          title: title,
+                          director: director,
+                          year: int.parse(year),
+                          runtimeMinutes: runtime.isEmpty
+                              ? null
+                              : int.parse(runtime),
+                        );
+                        final film = await widget.repository.filmById(id);
+                        if (context.mounted &&
+                            ModalRoute.of(context)?.isCurrent == true) {
+                          Navigator.pop(dialogContext, film);
+                        }
+                      } on FilmAlreadyExists {
+                        if (context.mounted) {
+                          setDialogState(
+                            () => saveError = 'This film already exists.',
+                          );
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          setDialogState(
+                            () => saveError = 'Could not add this film.',
+                          );
+                        }
+                      } finally {
+                        if (context.mounted) {
+                          setDialogState(() => saving = false);
+                        }
+                      }
+                    },
+              child: const Text('Add'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
-              try {
-                final id = await widget.repository.addFilm(
-                  title: title,
-                  director: director,
-                  year: int.parse(year),
-                  runtimeMinutes: runtime.isEmpty ? null : int.parse(runtime),
-                );
-                final film = await widget.repository.filmById(id);
-                if (dialogContext.mounted) Navigator.pop(dialogContext, film);
-              } catch (error) {
-                if (dialogContext.mounted) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(content: Text('Could not add film: $error')),
-                  );
-                }
-              }
-            },
-            child: const Text('Add'),
-          ),
-        ],
       ),
     );
     if (created != null && mounted) Navigator.pop(context, created);

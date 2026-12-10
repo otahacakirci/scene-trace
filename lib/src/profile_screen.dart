@@ -241,10 +241,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 24),
           ],
-          if (drafts.isNotEmpty) ...[
-            _sceneSection('Drafts', drafts, _ProfileSceneFilter.drafts),
-            const SizedBox(height: 24),
-          ],
           _panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

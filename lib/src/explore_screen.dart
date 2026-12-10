@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'cinematic_scene_image.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'data/seed_data.dart';
@@ -240,15 +241,14 @@ class FilmPoster extends StatelessWidget {
   final String path;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    path,
-    fit: BoxFit.cover,
-    errorBuilder: (_, _, _) => Image.asset(
-      posterPlaceholder,
+  Widget build(BuildContext context) {
+    if (path.isEmpty || path == posterPlaceholder) return missingFilmArtwork;
+    return Image.asset(
+      path,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const Center(child: Icon(Icons.movie)),
-    ),
-  );
+      errorBuilder: (_, _, _) => missingFilmArtwork,
+    );
+  }
 }
 
 class _FilmCard extends StatelessWidget {
@@ -260,6 +260,12 @@ class _FilmCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final film = summary.film;
+    final counts = [
+      if (summary.sceneCount > 0)
+        '${summary.sceneCount} scene${summary.sceneCount == 1 ? '' : 's'}',
+      if (summary.draftCount > 0)
+        '${summary.draftCount} draft${summary.draftCount == 1 ? '' : 's'}',
+    ];
     return Card(
       color: SceneColors.surface,
       clipBehavior: Clip.antiAlias,
@@ -300,15 +306,16 @@ class _FilmCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      '${summary.sceneCount} scene${summary.sceneCount == 1 ? '' : 's'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: SceneColors.amber,
-                        fontSize: 12,
+                    for (final count in counts)
+                      Text(
+                        count,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: SceneColors.amber,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

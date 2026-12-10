@@ -3,6 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scene_trace/src/data/models.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/explore_screen.dart';
+import 'package:scene_trace/src/film_picker_screen.dart';
+
+class DuplicateFilmStore extends ExploreStore {
+  DuplicateFilmStore() : super([], []);
+
+  @override
+  Future<List<Film>> films() async => [];
+
+  @override
+  Future<int> addFilm({
+    required String title,
+    required String director,
+    required int year,
+    int? runtimeMinutes,
+    String? format,
+    String? poster,
+  }) async => throw const FilmAlreadyExists();
+}
 
 class ExploreStore extends Fake implements SceneStore {
   ExploreStore(this.summaries, this.scenes);
@@ -13,6 +31,13 @@ class ExploreStore extends Fake implements SceneStore {
 
   @override
   Future<List<FilmSummary>> filmSummaries() async => summaries;
+
+  @override
+  Future<bool> deleteUnusedFilm(int id) async {
+    final before = summaries.length;
+    summaries.removeWhere((item) => item.film.id == id);
+    return summaries.length < before;
+  }
 
   @override
   Future<Film?> filmById(int id) async {
@@ -100,6 +125,50 @@ FilmSummary summary(int id, String title, String director, int year) =>
     );
 
 void main() {
+  testWidgets('Duplicate film warning keeps the form open', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(home: FilmPickerScreen(repository: DuplicateFilmStore())),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a film'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Film');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Director'),
+      'Director',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Year'), '2020');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('This film already exists.'), findsOneWidget);
+    expect(find.text('Film'), findsOneWidget);
+  });
+
+  testWidgets('Deleting an empty manual film removes it from Explore', (
+    tester,
+  ) async {
+    final store = ExploreStore([
+      summary(2, 'Manual film', 'Director', 2020),
+      summary(3, 'Other film', 'Director', 2021),
+    ], []);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ExploreScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('film-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete film'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Explore films'), findsOneWidget);
+    expect(find.byKey(const Key('film-2')), findsNothing);
+    expect(find.byKey(const Key('film-3')), findsOneWidget);
+  });
+
   testWidgets('Explore filters by title or director and sorts by year', (
     tester,
   ) async {

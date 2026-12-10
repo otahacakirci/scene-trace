@@ -90,6 +90,14 @@ void main() {
         director: 'A Student',
         year: 2026,
       );
+      await expectLater(
+        repo.addFilm(
+          title: ' my  OWN film ',
+          director: 'A STUDENT',
+          year: 2026,
+        ),
+        throwsA(isA<FilmAlreadyExists>()),
+      );
       final userTagId = await repo.addCustomTag('Reflective');
       final userSceneId = await repo.addScene(
         filmId: userFilmId,
