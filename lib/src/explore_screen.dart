@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'compare/compare_select_screen.dart';
 import 'cinematic_scene_image.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
@@ -65,6 +66,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
           repository: widget.repository,
           filmId: summary.film.id,
         ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _openCompare() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CompareSelectScreen(repository: widget.repository),
       ),
     );
     if (mounted) await _load();
@@ -140,10 +150,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Explore films',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+              Row(
+                children: [
+                  // One line, shrunk if needed, so the header height never
+                  // grows with large text next to the Compare button.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Explore films',
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: const Key('explore-compare'),
+                    onPressed: _openCompare,
+                    icon: const Icon(Icons.compare_arrows),
+                    label: const Text('Compare'),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               TextField(
