@@ -331,17 +331,37 @@ Future<void> addMissingCatalogFilms(DatabaseExecutor db) async {
       (value! as String).trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   final rows = await db.query(
     'Film',
-    columns: ['seed_key', 'title', 'director', 'year'],
+    columns: ['id', 'seed_key', 'title', 'director', 'year', 'poster'],
+    orderBy: 'id',
   );
   final keys = {for (final row in rows) row['seed_key']};
-  final manual = {
-    for (final row in rows)
-      if (row['seed_key'] == null)
-        '${normalize(row['title'])}|${normalize(row['director'])}|${row['year']}',
-  };
+  // Films the user added by hand, by title|director|year (oldest first).
+  final manual = <String, Map<String, Object?>>{};
+  for (final row in rows) {
+    if (row['seed_key'] != null) continue;
+    manual.putIfAbsent(
+      '${normalize(row['title'])}|${normalize(row['director'])}|${row['year']}',
+      () => row,
+    );
+  }
   for (final (key, title, director, year, runtime, format) in catalogFilms) {
     if (keys.contains(key)) continue;
-    if (manual.contains('${normalize(title)}|${normalize(director)}|$year')) {
+    final own = manual['${normalize(title)}|${normalize(director)}|$year'];
+    if (own != null) {
+      // The user already has this film: link their row to the catalog so it
+      // gets the reference profile, and the catalog poster unless they set
+      // their own. Their scenes and text stay as they are.
+      final poster = own['poster'] as String?;
+      await db.update(
+        'Film',
+        {
+          'seed_key': key,
+          if (poster == null || poster.isEmpty || poster == posterPlaceholder)
+            'poster': seededPosterPath(key),
+        },
+        where: 'id = ? AND seed_key IS NULL',
+        whereArgs: [own['id']],
+      );
       continue;
     }
     await db.insert('Film', {

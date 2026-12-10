@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:scene_trace/src/data/catalog_films.dart';
 import 'package:scene_trace/main.dart';
+import 'package:scene_trace/src/compare/compare_data.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
 import 'package:scene_trace/src/data/seed_data.dart';
@@ -171,7 +172,7 @@ void main() {
     }
   });
 
-  testWidgets('Missing catalog films are added on open without duplicates', (
+  testWidgets('Catalog sync adds missing films and links hand-added ones', (
     tester,
   ) async {
     final store = SceneTraceDatabase(filename: 'scene_trace_catalog_test.db');
@@ -179,29 +180,65 @@ void main() {
     await deleteDatabase(filePath);
     try {
       var db = await store.database;
-      // Simulate an older install: only the first 20 films exist, and the
-      // user added Zodiac by hand before it joined the catalog.
+      // Simulate an older install: only the first 20 films exist. The user
+      // added Zodiac by hand (no poster) with a scene, and Arrival with a
+      // poster of their own, before both joined the catalog.
       final older = catalogFilms.take(20).map((film) => film.$1).toList();
       await db.delete(
         'Film',
         where: 'seed_key NOT IN (${List.filled(older.length, '?').join(',')})',
         whereArgs: older,
       );
-      final manualId = await SceneRepository(db)
-          .addFilm(title: ' zodiac ', director: 'David  Fincher', year: 2007);
+      var repo = SceneRepository(db);
+      final zodiacId = await repo.addFilm(
+        title: ' zodiac ',
+        director: 'David  Fincher',
+        year: 2007,
+      );
+      final arrivalId = await repo.addFilm(
+        title: 'Arrival',
+        director: 'Denis Villeneuve',
+        year: 2016,
+        poster: 'assets/my-arrival.webp',
+      );
+      final tags = await repo.tags();
+      final tense = tags.firstWhere((t) => t.name == 'Tense');
+      final sceneId = await repo.addScene(
+        filmId: zodiacId,
+        timecode: '00:10:00',
+        synopsis: 'Basement call',
+        notes: 'My own note',
+        tagIds: {tense.id},
+        primaryTagId: tense.id,
+      );
       await store.close();
 
       db = await store.database;
-      final films = await SceneRepository(db).films();
+      repo = SceneRepository(db);
+      final films = await repo.films();
       expect(films, hasLength(catalogFilms.length));
-      final zodiacs = films.where((f) => f.title.toLowerCase() == 'zodiac');
-      expect(zodiacs.single.id, manualId);
-      expect(zodiacs.single.seedKey, isNull);
-      expect(
-        films.where((f) => f.seedKey != null),
-        hasLength(catalogFilms.length - 1),
-      );
+      expect(films.every((f) => f.seedKey != null), isTrue);
 
+      // Same rows, now linked: reference profile and poster are found.
+      final zodiac = films.singleWhere((f) => f.id == zodiacId);
+      expect(zodiac.seedKey, 'zodiac');
+      expect(zodiac.poster, seededPosterPath('zodiac'));
+      final arrival = films.singleWhere((f) => f.id == arrivalId);
+      expect(arrival.seedKey, 'arrival');
+      expect(arrival.poster, 'assets/my-arrival.webp');
+
+      // The user's scene is untouched and Compare sees both films.
+      final scenes = await repo.scenesForFilm(zodiacId);
+      expect(scenes.single.scene.id, sceneId);
+      expect(scenes.single.scene.notes, 'My own note');
+      final catalog = await loadCompareCatalog(repo);
+      final compareZodiac = catalog.singleWhere((f) => f.id == zodiacId);
+      expect(compareZodiac.isYours, isTrue);
+      expect(compareZodiac.reference, isNotNull);
+      final compareArrival = catalog.singleWhere((f) => f.id == arrivalId);
+      expect(compareArrival.canCompare, isTrue);
+
+      // Opening again changes nothing.
       await store.close();
       db = await store.database;
       expect(await SceneRepository(db).films(), hasLength(catalogFilms.length));
