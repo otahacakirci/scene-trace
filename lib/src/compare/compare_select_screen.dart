@@ -94,6 +94,8 @@ class _CompareSelectScreenState extends State<CompareSelectScreen> {
   }
 
   Future<void> _compare() async {
+    // Drop the search focus, or the keyboard pops up again on return.
+    FocusScope.of(context).unfocus();
     final byId = {for (final f in _films) f.id: f};
     await Navigator.of(context).push<void>(
       PageRouteBuilder(
