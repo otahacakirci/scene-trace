@@ -64,10 +64,17 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
   }
 
   void _onProgress(AnimationStatus status) {
-    if (status == AnimationStatus.completed &&
-        _index < _story.cards.length - 1) {
-      _show(_index + 1);
-    }
+    if (status == AnimationStatus.completed) _next();
+  }
+
+  bool _closing = false;
+
+  /// Back to the selection screen, once, like the end of a story.
+  void _close() {
+    if (_closing || !mounted) return;
+    _closing = true;
+    _pauseControllers();
+    Navigator.pop(context);
   }
 
   void _show(int i) {
@@ -92,8 +99,13 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
     if (_enter.value < 1) _enter.forward();
   }
 
+  /// The next card; after the last card the comparison closes.
   void _next() {
-    if (_index < _story.cards.length - 1) _show(_index + 1);
+    if (_index < _story.cards.length - 1) {
+      _show(_index + 1);
+    } else {
+      _close();
+    }
   }
 
   void _prev() => _show(_index > 0 ? _index - 1 : 0);
@@ -142,7 +154,7 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
     if (saved == true) {
       // The story was built without this scene: go back so it can be rebuilt.
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.pop(context);
+      _close();
       messenger.showSnackBar(
         const SnackBar(content: Text('Scene logged. Compare again to see it.')),
       );
@@ -173,7 +185,7 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
           _resumeControllers();
         },
         onVerticalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) > 300) Navigator.pop(context);
+          if ((details.primaryVelocity ?? 0) > 300) _close();
         },
         child: Stack(
           fit: StackFit.expand,
@@ -307,7 +319,7 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
                   IconButton(
                     tooltip: 'Close',
                     icon: const Icon(Icons.close, color: SceneColors.text),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: _close,
                   ),
                 ],
               ),
@@ -334,13 +346,6 @@ class _CompareStoryScreenState extends State<CompareStoryScreen>
                     label: 'Show similar films',
                     onTap: _openSimilar,
                   ),
-                  if (card.isSummary)
-                    _Pill(
-                      key: const Key('story-done'),
-                      icon: Icons.check,
-                      label: 'Done',
-                      onTap: () => Navigator.pop(context),
-                    ),
                 ],
               ),
             ),

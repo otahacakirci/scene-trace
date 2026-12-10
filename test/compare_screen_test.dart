@@ -154,49 +154,60 @@ void main() {
     expect(find.text('Se7en'), findsNothing);
   });
 
-  testWidgets('story plays, shows similar films and closes on Done', (
-    tester,
-  ) async {
-    final store = CompareStore();
-    await _open(tester, store, initial: 1);
-    expect(find.text('1 selected · pick 1 more'), findsOneWidget);
+  testWidgets(
+    'story plays, shows similar films and closes after the last card',
+    (tester) async {
+      final store = CompareStore();
+      await _open(tester, store, initial: 1);
+      expect(find.text('1 selected · pick 1 more'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('compare-film-2')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('compare-go')));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('YOUR COMPARISON'), findsOneWidget);
-    expect(
-      find.text('How do these 2 films feel, to you and to others?'),
-      findsOneWidget,
-    );
-
-    // Similar films for the group: Zodiac is the only film left that can match.
-    await tester.tap(find.byKey(const Key('story-similar')));
-    await tester.pumpAndSettle();
-    expect(find.text('Films like this group'), findsOneWidget);
-    expect(find.text('Home Movie'), findsNothing);
-    Navigator.of(tester.element(find.text('Films like this group'))).pop();
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
-
-    // Tap through to the summary.
-    for (
-      var i = 0;
-      i < 10 && find.byKey(const Key('story-done')).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.tapAt(const Offset(380, 450));
+      await tester.tap(find.byKey(const Key('compare-film-2')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('compare-go')));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(seconds: 2));
-    }
-    expect(find.text('SUMMARY'), findsOneWidget);
-    expect(find.text("Each film's main feeling"), findsOneWidget);
+      expect(find.text('YOUR COMPARISON'), findsOneWidget);
+      expect(
+        find.text('How do these 2 films feel, to you and to others?'),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.byKey(const Key('story-done')));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    expect(find.text('Compare films'), findsOneWidget);
-  });
+      // Similar films for the group: Zodiac is the only film left that can match.
+      await tester.tap(find.byKey(const Key('story-similar')));
+      await tester.pumpAndSettle();
+      expect(find.text('Films like this group'), findsOneWidget);
+      expect(find.text('Home Movie'), findsNothing);
+      Navigator.of(tester.element(find.text('Films like this group'))).pop();
+      // Not pumpAndSettle: the running story would play to its end and close.
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Tap through to the summary.
+      for (var i = 0; i < 10 && find.text('SUMMARY').evaluate().isEmpty; i++) {
+        await tester.tapAt(const Offset(380, 450));
+        await tester.pump(const Duration(seconds: 2));
+      }
+      expect(find.text('SUMMARY'), findsOneWidget);
+      expect(find.text("Each film's main feeling"), findsOneWidget);
+      expect(find.text('Done'), findsNothing);
+
+      // The similar-films sheet holds the last card open past its time.
+      await tester.tap(find.byKey(const Key('story-similar')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text('SUMMARY'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Films like this group'))).pop();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('SUMMARY'), findsOneWidget);
+
+      // When the last card runs out, the story closes on its own.
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
+      expect(find.text('SUMMARY'), findsNothing);
+      // Back on the selection screen, with the films still selected.
+      expect(find.text('2 selected'), findsOneWidget);
+      expect(find.text('Compare films'), findsOneWidget);
+    },
+  );
 
   testWidgets('with large text, long cards scroll and nothing overflows', (
     tester,
@@ -230,10 +241,37 @@ void main() {
         expect(find.byKey(const Key('compare-go')), findsNothing);
         scrolled++;
       }
-      if (find.byKey(const Key('story-done')).evaluate().isNotEmpty) break;
+      if (find.text('SUMMARY').evaluate().isNotEmpty) break;
       await tester.tapAt(const Offset(340, 200));
     }
     expect(find.text('SUMMARY'), findsOneWidget);
     expect(scrolled, greaterThan(0));
+  });
+
+  testWidgets('tapping forward on the last card closes the story', (
+    tester,
+  ) async {
+    final store = CompareStore();
+    await _open(tester, store, initial: 1);
+    await tester.tap(find.byKey(const Key('compare-film-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('compare-go')));
+    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 10 && find.text('SUMMARY').evaluate().isEmpty; i++) {
+      await tester.tapAt(const Offset(380, 450));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('SUMMARY'), findsOneWidget);
+    // Tapping back stays in the story.
+    await tester.tapAt(const Offset(20, 450));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('SUMMARY'), findsNothing);
+    await tester.tapAt(const Offset(380, 450));
+    await tester.pump(const Duration(milliseconds: 300));
+    // Forward on the last card: closed, back to the selection screen.
+    await tester.tapAt(const Offset(380, 450));
+    await tester.pumpAndSettle();
+    expect(find.text('Compare films'), findsOneWidget);
+    expect(find.text('2 selected'), findsOneWidget);
   });
 }
