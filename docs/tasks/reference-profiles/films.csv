@@ -1,0 +1,21 @@
+seed_key,title,director,year,runtime,format,poster_file,source_url
+interstellar,Interstellar,Christopher Nolan,2014,169,,assets/images/posters/interstellar.webp,https://en.wikipedia.org/wiki/Interstellar_(film)
+inception,Inception,Christopher Nolan,2010,148,2.39:1,assets/images/posters/inception.webp,https://en.wikipedia.org/wiki/Inception
+fight_club,Fight Club,David Fincher,1999,139,2.39:1,assets/images/posters/fight_club.webp,https://en.wikipedia.org/wiki/Fight_Club
+blade_runner_2049,Blade Runner 2049,Denis Villeneuve,2017,164,2.39:1,assets/images/posters/blade_runner_2049.webp,https://en.wikipedia.org/wiki/Blade_Runner_2049
+truman_show,The Truman Show,Peter Weir,1998,103,1.66:1,assets/images/posters/truman_show.webp,https://en.wikipedia.org/wiki/The_Truman_Show
+shawshank,The Shawshank Redemption,Frank Darabont,1994,142,1.85:1,assets/images/posters/shawshank.webp,https://en.wikipedia.org/wiki/The_Shawshank_Redemption
+grand_budapest,The Grand Budapest Hotel,Wes Anderson,2014,99,,assets/images/posters/grand_budapest.webp,https://en.wikipedia.org/wiki/The_Grand_Budapest_Hotel
+the_pianist,The Pianist,Roman Polanski,2002,150,,assets/images/posters/the_pianist.webp,https://en.wikipedia.org/wiki/The_Pianist_(2002_film)
+dark_knight,The Dark Knight,Christopher Nolan,2008,152,,assets/images/posters/dark_knight.webp,https://en.wikipedia.org/wiki/The_Dark_Knight
+whiplash,Whiplash,Damien Chazelle,2014,106,2.39:1,assets/images/posters/whiplash.webp,https://en.wikipedia.org/wiki/Whiplash_(2014_film)
+se7en,Se7en,David Fincher,1995,127,2.39:1,assets/images/posters/se7en.webp,https://en.wikipedia.org/wiki/Seven_(1995_film)
+pulp_fiction,Pulp Fiction,Quentin Tarantino,1994,154,2.39:1,assets/images/posters/pulp_fiction.webp,https://en.wikipedia.org/wiki/Pulp_Fiction
+prestige,The Prestige,Christopher Nolan,2006,130,2.39:1,assets/images/posters/prestige.webp,https://en.wikipedia.org/wiki/The_Prestige_(film)
+parasite,Parasite,Bong Joon Ho,2019,132,,assets/images/posters/parasite.webp,https://en.wikipedia.org/wiki/Parasite_(2019_film)
+lilya,Lilya 4-ever,Lukas Moodysson,2002,109,1.85:1,assets/images/posters/lilya.webp,https://en.wikipedia.org/wiki/Lilya_4-ever
+eternal_sunshine,Eternal Sunshine of the Spotless Mind,Michel Gondry,2004,108,1.85:1,assets/images/posters/eternal_sunshine.webp,https://en.wikipedia.org/wiki/Eternal_Sunshine_of_the_Spotless_Mind
+matrix,The Matrix,Lana Wachowski & Lilly Wachowski,1999,136,2.39:1,assets/images/posters/matrix.webp,https://en.wikipedia.org/wiki/The_Matrix
+good_will_hunting,Good Will Hunting,Gus Van Sant,1997,126,1.85:1,assets/images/posters/good_will_hunting.webp,https://en.wikipedia.org/wiki/Good_Will_Hunting
+green_mile,The Green Mile,Frank Darabont,1999,189,1.85:1,assets/images/posters/green_mile.webp,https://en.wikipedia.org/wiki/The_Green_Mile_(film)
+taxi_driver,Taxi Driver,Martin Scorsese,1976,114,1.85:1,assets/images/posters/taxi_driver.webp,https://en.wikipedia.org/wiki/Taxi_Driver
