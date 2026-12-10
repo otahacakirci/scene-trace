@@ -6,7 +6,7 @@ import 'seed_data.dart';
 class SceneTraceDatabase {
   SceneTraceDatabase({this.filename = 'scene_trace.db'});
 
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
   final String filename;
   Future<Database>? _databaseFuture;
 
@@ -26,13 +26,20 @@ class SceneTraceDatabase {
       },
       onOpen: (db) async {
         await db.transaction((txn) async {
+          await addMissingCatalogFilms(txn);
           await updateDemoImagePaths(txn);
           await separateDemoNoteDisclaimer(txn);
         });
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         // Add explicit migrations here before increasing schemaVersion.
-        throw StateError('No migration from $oldVersion to $newVersion');
+        if (oldVersion < 2) {
+          // Two more sample scenes for each demo film, added once.
+          await addMoreDemoScenes(db);
+        }
+        if (newVersion > 2) {
+          throw StateError('No migration from $oldVersion to $newVersion');
+        }
       },
     );
   }

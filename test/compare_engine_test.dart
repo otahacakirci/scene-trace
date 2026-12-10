@@ -16,8 +16,8 @@ int _e(String name) => compareEmotions.indexOf(name);
 /// scenes (1 to 7 of them), and every fourth film's scenes are the app's
 /// sample scenes, so the catalog mixes the user's own, sample, early and
 /// reference-only films, ties included.
-List<CompareFilm> _catalog() {
-  final keys = referenceProfiles.keys.take(20).toList();
+List<CompareFilm> _catalog([int size = 20]) {
+  final keys = referenceProfiles.keys.take(size).toList();
   final random = math.Random(7);
   return [
     for (var i = 0; i < keys.length; i++)
@@ -185,6 +185,31 @@ void main() {
     expect(types.keys, contains(StoryType.scattered));
     expect(types.keys, contains(StoryType.normal));
     expect(failures, isEmpty, reason: 'examples: $examples');
+  });
+
+  test('random selections from the full catalog follow the story rules', () {
+    final catalog = _catalog(referenceProfiles.length);
+    expect(catalog, hasLength(greaterThanOrEqualTo(100)));
+    final random = math.Random(42);
+    final failures = <String, String>{};
+    for (var t = 0; t < 20000; t++) {
+      final pool = [...catalog]..shuffle(random);
+      final films = pool.take(2 + random.nextInt(4)).toList();
+      final story = buildStory(films);
+      for (final rule in _rules.entries) {
+        if (!rule.value(story)) {
+          failures[rule.key] ??= films.map((f) => f.id).join(',');
+        }
+      }
+      for (final card in story.cards) {
+        final list = similarFilms(card.similar, story, catalog);
+        if (list.films.length > 5 ||
+            list.films.any((x) => films.contains(x.film))) {
+          failures['similar films'] ??= films.map((f) => f.id).join(',');
+        }
+      }
+    }
+    expect(failures, isEmpty);
   });
 
   test('a tie between two main emotions is shown as a tie', () {
