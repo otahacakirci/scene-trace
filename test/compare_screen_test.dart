@@ -234,10 +234,18 @@ void main() {
           )
           .position;
       if (position.maxScrollExtent > 0) {
+        final kicker = find.byWidgetPredicate(
+          (w) => w is Text && w.style?.letterSpacing == 1.7,
+        );
+        final before = tester.widget<Text>(kicker).data;
         await tester.drag(scroll, const Offset(0, -2000));
         await tester.pump();
         expect(position.pixels, position.maxScrollExtent);
-        // Still on the same card: scrolling neither closes nor skips it.
+        // Çağın's case: after scrolling, the card waits for the reader.
+        expect(find.text('Tap to continue'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 8));
+        await tester.pump(const Duration(seconds: 8));
+        expect(tester.widget<Text>(kicker).data, before);
         expect(find.byKey(const Key('compare-go')), findsNothing);
         scrolled++;
       }
