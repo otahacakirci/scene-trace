@@ -13,10 +13,12 @@ class FilmDetailsScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.filmId,
+    this.drafts = false,
   });
 
   final SceneStore repository;
   final int filmId;
+  final bool drafts;
 
   @override
   State<FilmDetailsScreen> createState() => _FilmDetailsScreenState();
@@ -26,6 +28,7 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
   Film? _film;
   List<JournalScene> _scenes = [];
   bool _loading = true;
+  bool _deleting = false;
   String? _error;
 
   @override
@@ -95,12 +98,70 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
     }
   }
 
+  Future<void> _deleteFilm(Film film) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete film?'),
+        content: Text('Remove ${film.title} from your film library?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      final deleted = await widget.repository.deleteUnusedFilm(film.id);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (deleted) {
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This film could not be removed.')),
+        );
+        await _load();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not delete this film.')),
+      );
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final film = _film;
-    final published = _scenes.where((entry) => !entry.scene.isDraft).toList();
+    final entries = _scenes
+        .where((entry) => entry.scene.isDraft == widget.drafts)
+        .toList();
+    final entryLabel = widget.drafts ? 'draft' : 'scene';
     return Scaffold(
-      appBar: AppBar(title: const Text('Film Details')),
+      appBar: AppBar(
+        title: const Text('Film Details'),
+        actions: [
+          if (film != null &&
+              film.seedKey == null &&
+              _scenes.isEmpty &&
+              !_loading &&
+              _error == null)
+            IconButton(
+              tooltip: 'Delete film',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _deleting ? null : () => _deleteFilm(film),
+            ),
+        ],
+      ),
       body: _loading && film == null
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -158,7 +219,7 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
                               ],
                               const SizedBox(height: 12),
                               Text(
-                                '${published.length} scene${published.length == 1 ? '' : 's'}',
+                                '${entries.length} $entryLabel${entries.length == 1 ? '' : 's'}',
                                 style: const TextStyle(
                                   color: SceneColors.amber,
                                 ),
@@ -174,30 +235,35 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => _logScene(film),
+                      onPressed: _deleting ? null : () => _logScene(film),
                       icon: const Icon(Icons.add),
                       label: const Text('Log a scene for this film'),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  if (published.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
+                  if (entries.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 48),
                       child: Center(
-                        child: Text('No scenes logged for this film yet.'),
+                        child: Text(
+                          widget.drafts
+                              ? 'No drafts for this film.'
+                              : 'No scenes logged for this film yet.',
+                        ),
                       ),
                     ),
-                  if (published.isNotEmpty) ...[
+                  if (entries.isNotEmpty) ...[
                     Text(
-                      'Scenes',
+                      widget.drafts ? 'Drafts' : 'Scenes',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: SceneColors.amber,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    for (final entry in published)
+                    for (final entry in entries)
                       SceneCard(
+                        key: Key('film-scene-${entry.scene.id}'),
                         entry: entry,
                         onTap: () => _openScene(entry),
                         onFavorite: () => _toggleFavourite(entry),

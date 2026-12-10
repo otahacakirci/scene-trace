@@ -180,55 +180,6 @@ class _LogSceneScreenState extends State<LogSceneScreen> {
     }
   }
 
-  void _preview() {
-    if (!_valid(false)) return;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: SceneColors.surface,
-      builder: (sheet) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Scene preview',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                _film!.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              Text('${_film!.director} • ${_film!.year}'),
-              const SizedBox(height: 8),
-              Text(_timecode, style: const TextStyle(color: SceneColors.amber)),
-              const SizedBox(height: 16),
-              Text(_synopsis.text.trim()),
-              const SizedBox(height: 12),
-              Text(
-                _tags
-                    .where((tag) => _selected.contains(tag.id))
-                    .map((tag) => tag.name)
-                    .join(' • '),
-              ),
-              if (_notes.text.trim().isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(_notes.text.trim()),
-              ],
-              TextButton(
-                onPressed: () => Navigator.pop(sheet),
-                child: const Text('Close preview'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _save(bool draft) async {
     if (_saving || !_valid(draft)) return;
     setState(() => _saving = true);
@@ -275,6 +226,21 @@ class _LogSceneScreenState extends State<LogSceneScreen> {
         body: Center(child: Text('Could not load form: $_error')),
       );
     }
+    final film = _film;
+    const posterFallback = Padding(
+      padding: EdgeInsets.symmetric(vertical: 8),
+      child: SizedBox(
+        width: 40,
+        height: 44,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: SceneColors.surfaceHigh,
+            borderRadius: BorderRadius.all(Radius.circular(8)),
+          ),
+          child: Icon(Icons.movie_outlined, color: SceneColors.amber, size: 20),
+        ),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.existing == null ? 'Log Scene' : 'Edit Scene'),
@@ -302,31 +268,31 @@ class _LogSceneScreenState extends State<LogSceneScreen> {
                   onPressed: _pickFilm,
                   child: Row(
                     children: [
-                      if (_film != null) ...[
-                        SizedBox(
-                          width: 48,
-                          height: 72,
-                          child: Image.asset(
-                            _film!.poster,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Image.asset(
-                              posterPlaceholder,
+                      if (film != null) ...[
+                        if (film.poster.isEmpty ||
+                            film.poster == posterPlaceholder)
+                          posterFallback
+                        else
+                          SizedBox(
+                            width: 48,
+                            height: 72,
+                            child: Image.asset(
+                              film.poster,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) =>
-                                  const Icon(Icons.movie),
+                                  const Center(child: posterFallback),
                             ),
                           ),
-                        ),
                         const SizedBox(width: 12),
                       ],
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_film?.title ?? 'Choose a film'),
-                            if (_film != null)
+                            Text(film?.title ?? 'Choose a film'),
+                            if (film != null)
                               Text(
-                                '${_film!.director} • ${_film!.year}',
+                                '${film.director} • ${film.year}',
                                 style: const TextStyle(
                                   color: SceneColors.muted,
                                 ),
@@ -450,21 +416,18 @@ class _LogSceneScreenState extends State<LogSceneScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _preview,
-                  icon: const Icon(Icons.visibility_outlined),
-                  label: const Text('Preview scene'),
-                ),
-                const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _saving ? null : () => _save(true),
-                        child: const Text('Save Draft'),
+                    if (widget.existing == null ||
+                        widget.existing!.isDraft) ...[
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _saving ? null : () => _save(true),
+                          child: const Text('Save Draft'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
                       child: FilledButton(
                         onPressed: _saving ? null : () => _save(false),

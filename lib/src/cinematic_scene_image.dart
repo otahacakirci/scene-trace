@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_theme.dart';
 import 'data/seed_data.dart';
 
 /// Shows a local scene still, or a cinematic backdrop made from its film poster.
@@ -18,7 +19,9 @@ class CinematicSceneImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = sceneImagePath;
-    if (path == null || path == scenePlaceholder) return _posterBackdrop();
+    if (path == null || path.isEmpty || path == scenePlaceholder) {
+      return _posterBackdrop();
+    }
     return Image.asset(
       path,
       fit: BoxFit.cover,
@@ -27,28 +30,45 @@ class CinematicSceneImage extends StatelessWidget {
   }
 
   Widget _posterBackdrop() {
-    Widget poster({BoxFit fit = BoxFit.cover}) => Image.asset(
-      posterPath,
-      fit: fit,
-      errorBuilder: (_, _, _) => Image.asset(
-        posterPlaceholder,
-        fit: fit,
-        errorBuilder: (_, _, _) =>
-            const Center(child: Icon(Icons.movie, size: 56)),
-      ),
-    );
+    if (posterPath.isEmpty || posterPath == posterPlaceholder) {
+      return missingFilmArtwork;
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
         ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: poster(),
+          child: Image.asset(
+            posterPath,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
         ),
-        ColoredBox(color: const Color(0x99000000)),
+        const ColoredBox(color: Color(0x99000000)),
         Center(
-          child: AspectRatio(aspectRatio: 2 / 3, child: poster()),
+          child: AspectRatio(
+            aspectRatio: 2 / 3,
+            child: Image.asset(
+              posterPath,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => missingFilmArtwork,
+            ),
+          ),
         ),
       ],
     );
   }
 }
+
+const missingFilmArtwork = DecoratedBox(
+  decoration: BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [SceneColors.surfaceHigh, SceneColors.background],
+    ),
+  ),
+  child: Center(
+    child: Icon(Icons.movie_outlined, color: SceneColors.amber, size: 36),
+  ),
+);

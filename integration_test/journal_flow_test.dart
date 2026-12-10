@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scene_trace/main.dart';
+import 'package:scene_trace/src/cinematic_scene_image.dart';
 import 'package:scene_trace/src/data/models.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
@@ -21,6 +22,11 @@ void main() {
         var db = await store.database;
         var repo = SceneRepository(db);
         expect(await repo.journal(), hasLength(12));
+        expect(
+          (await repo.journal(query: 'fig')).first.film.title,
+          'Fight Club',
+        );
+        expect((await repo.journal(query: 'f')).first.film.title, 'Fight Club');
         await tester.pumpWidget(SceneTraceApp(repository: repo));
         await tester.pumpAndSettle();
         expect(find.text('12 scene logs'), findsOneWidget);
@@ -154,7 +160,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
         await tester.pumpAndSettle();
         expect(find.text('1 scene log'), findsOneWidget);
-        await tester.tap(find.text('A scene created through the UI'));
+        final filmImage = find.descendant(
+          of: find.byKey(Key('journal-film-${film.id}')),
+          matching: find.byType(CinematicSceneImage),
+        );
+        await tester.ensureVisible(filmImage);
+        await tester.pumpAndSettle();
+        await tester.tap(filmImage);
+        await tester.pumpAndSettle();
+        final sceneImage = find.descendant(
+          of: find.byKey(Key('film-scene-${created.id}')),
+          matching: find.byType(CinematicSceneImage),
+        );
+        await tester.scrollUntilVisible(sceneImage, 200);
+        await tester.pumpAndSettle();
+        await tester.tap(sceneImage);
         await tester.pumpAndSettle();
         expect(find.text('Scene Details'), findsOneWidget);
         await tester.tap(find.byTooltip('Add favorite'));
@@ -240,8 +260,25 @@ void main() {
         await tester.pumpAndSettle();
         final draft = (await repo.journal(query: 'A draft scene')).single.scene;
         expect(draft.isDraft, isTrue);
+        expect(find.text('A draft scene'), findsNothing);
         expect(find.text('Drafts'), findsOneWidget);
-        await tester.tap(find.text('A draft scene'));
+        await tester.tap(find.byKey(const Key('journal-drafts-toggle')));
+        await tester.pumpAndSettle();
+        final filmImage = find.descendant(
+          of: find.byKey(Key('journal-film-${draft.filmId}')),
+          matching: find.byType(CinematicSceneImage),
+        );
+        await tester.ensureVisible(filmImage);
+        await tester.pumpAndSettle();
+        await tester.tap(filmImage);
+        await tester.pumpAndSettle();
+        final sceneImage = find.descendant(
+          of: find.byKey(Key('film-scene-${draft.id}')),
+          matching: find.byType(CinematicSceneImage),
+        );
+        await tester.scrollUntilVisible(sceneImage, 200);
+        await tester.pumpAndSettle();
+        await tester.tap(sceneImage);
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Edit scene'));
         await tester.pumpAndSettle();

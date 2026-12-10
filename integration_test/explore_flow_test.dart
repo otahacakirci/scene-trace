@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scene_trace/src/app_theme.dart';
+import 'package:scene_trace/src/cinematic_scene_image.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
 import 'package:scene_trace/src/journal_screen.dart';
@@ -46,7 +47,7 @@ void main() {
         (item) => item.film.id == filmId,
       );
       expect(summary.sceneCount, 1);
-      expect(summary.draftCount, 0);
+      expect(summary.draftCount, 1);
       expect(await repo.scenesForFilm(filmId), hasLength(2));
 
       await tester.pumpWidget(
@@ -68,6 +69,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('1 film'), findsOneWidget);
+      expect(find.text('1 scene'), findsOneWidget);
+      expect(find.text('1 draft'), findsOneWidget);
       await tester.tap(find.byKey(Key('film-$filmId')));
       await tester.pumpAndSettle();
       expect(find.text('Film Details'), findsOneWidget);
@@ -113,15 +116,30 @@ void main() {
       expect(remaining, hasLength(1));
       expect(remaining.single.scene.isDraft, isTrue);
       expect(currentSummary.sceneCount, 0);
-      expect(currentSummary.draftCount, 0);
+      expect(currentSummary.draftCount, 1);
       expect(find.text('0 scenes'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('0 scenes'), findsOneWidget);
+      expect(find.text('1 draft'), findsOneWidget);
+      expect(find.text('0 scenes'), findsNothing);
       await tester.tap(find.text('Journal').last);
       await tester.pumpAndSettle();
       expect(find.text('Explore edited scene'), findsNothing);
+      expect(find.text('Explore draft scene'), findsNothing);
+      await tester.tap(find.byKey(const Key('journal-drafts-toggle')));
+      await tester.pumpAndSettle();
       expect(find.text('Explore draft scene'), findsOneWidget);
+      final filmImage = find.descendant(
+        of: find.byKey(Key('journal-film-$filmId')),
+        matching: find.byType(CinematicSceneImage),
+      );
+      await tester.ensureVisible(filmImage);
+      await tester.pumpAndSettle();
+      await tester.tap(filmImage);
+      await tester.pumpAndSettle();
+      expect(find.text('Explore draft scene'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       await repo.updateScene(
         draftId,
@@ -147,6 +165,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('1 scene'), findsOneWidget);
+      expect(find.text('1 draft'), findsNothing);
       await tester.tap(find.byKey(Key('film-$filmId')));
       await tester.pumpAndSettle();
       expect(find.text('Explore completed scene'), findsOneWidget);

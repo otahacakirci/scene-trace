@@ -3,11 +3,16 @@ import 'package:sqflite/sqflite.dart';
 import 'models.dart';
 import 'seed_data.dart';
 
+class FilmAlreadyExists implements Exception {
+  const FilmAlreadyExists();
+}
+
 abstract class SceneStore {
   Future<List<Film>> films();
   Future<List<FilmSummary>> filmSummaries();
   Future<List<JournalScene>> scenesForFilm(int filmId);
   Future<Film?> filmById(int id);
+  Future<bool> deleteUnusedFilm(int id);
   Future<int> addFilm({
     required String title,
     required String director,
@@ -75,8 +80,9 @@ class SceneRepository implements SceneStore {
   Future<List<FilmSummary>> filmSummaries() async {
     final rows = await db.rawQuery('''
       SELECT Film.*,
-        COUNT(Scene.id) AS scene_count
-      FROM Film LEFT JOIN Scene ON Scene.film_id = Film.id AND Scene.is_draft = 0
+        COUNT(CASE WHEN Scene.is_draft = 0 THEN 1 END) AS scene_count,
+        COUNT(CASE WHEN Scene.is_draft = 1 THEN 1 END) AS draft_count
+      FROM Film LEFT JOIN Scene ON Scene.film_id = Film.id
       GROUP BY Film.id
       ORDER BY Film.title COLLATE NOCASE, Film.id
     ''');
@@ -85,7 +91,7 @@ class SceneRepository implements SceneStore {
         FilmSummary(
           film: Film.fromMap(row),
           sceneCount: row['scene_count']! as int,
-          draftCount: 0,
+          draftCount: row['draft_count']! as int,
         ),
     ];
   }
@@ -93,6 +99,18 @@ class SceneRepository implements SceneStore {
   @override
   Future<List<JournalScene>> scenesForFilm(int filmId) =>
       _journal(filmId: filmId);
+
+  @override
+  Future<bool> deleteUnusedFilm(int id) async {
+    final deleted = await db.delete(
+      'Film',
+      where: '''id = ? AND seed_key IS NULL AND NOT EXISTS (
+        SELECT 1 FROM Scene WHERE Scene.film_id = Film.id
+      )''',
+      whereArgs: [id],
+    );
+    return deleted == 1;
+  }
 
   @override
   Future<Film?> filmById(int id) async {
@@ -124,8 +142,27 @@ class SceneRepository implements SceneStore {
     int? runtimeMinutes,
     String? format,
     String poster = posterPlaceholder,
-  }) {
-    return db.insert('Film', {
+  }) => db.transaction((txn) async {
+    String normalize(String value) =>
+        value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+    final sameYear = await txn.query(
+      'Film',
+      columns: ['title', 'director'],
+      where: 'year = ?',
+      whereArgs: [year],
+    );
+    final normalizedTitle = normalize(title);
+    final normalizedDirector = normalize(director);
+    if (sameYear.any(
+      (film) =>
+          normalize(film['title']! as String) == normalizedTitle &&
+          normalize(film['director']! as String) == normalizedDirector,
+    )) {
+      throw const FilmAlreadyExists();
+    }
+
+    return txn.insert('Film', {
       'title': title.trim(),
       'director': director.trim(),
       'year': year,
@@ -133,7 +170,7 @@ class SceneRepository implements SceneStore {
       'format': format,
       'poster': poster,
     });
-  }
+  });
 
   @override
   Future<List<EmotionTag>> tags() async => (await db.query(
@@ -174,6 +211,8 @@ class SceneRepository implements SceneStore {
   }) async {
     final where = <String>[];
     final args = <Object?>[];
+    final searchTerm = query.trim();
+    String? titleMatch;
     if (filmId != null) {
       where.add('Scene.film_id = ?');
       args.add(filmId);
@@ -184,11 +223,11 @@ class SceneRepository implements SceneStore {
       args.add(collectionId);
     }
     if (publishedOnly) where.add('Scene.is_draft = 0');
-    if (query.trim().isNotEmpty) {
+    if (searchTerm.isNotEmpty) {
+      titleMatch = '%$searchTerm%';
       where.add('''(Film.title LIKE ? OR Film.director LIKE ? OR
         Scene.synopsis LIKE ? OR Scene.notes LIKE ?)''');
-      final term = '%${query.trim()}%';
-      args.addAll([term, term, term, term]);
+      args.addAll([titleMatch, titleMatch, titleMatch, titleMatch]);
     }
     if (tagIds.isNotEmpty) {
       where.add(
@@ -204,6 +243,9 @@ class SceneRepository implements SceneStore {
       JournalSort.timecode =>
         'Scene.timecode ASC, Film.title COLLATE NOCASE ASC',
     };
+    if (titleMatch != null) {
+      args.addAll(['$searchTerm%', '% $searchTerm%', titleMatch]);
+    }
     final rows = await db.rawQuery('''
       SELECT Scene.*, Film.title AS film_title,
         Film.director AS film_director, Film.year AS film_year,
@@ -211,7 +253,12 @@ class SceneRepository implements SceneStore {
         Film.poster AS film_poster, Film.seed_key AS film_seed_key
       FROM Scene JOIN Film ON Film.id = Scene.film_id
       ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
-      ORDER BY $order
+      ORDER BY ${titleMatch == null ? '' : '''CASE
+        WHEN Film.title LIKE ? THEN 0
+        WHEN Film.title LIKE ? THEN 1
+        WHEN Film.title LIKE ? THEN 2
+        ELSE 3
+      END, '''}$order
     ''', args);
     final tagsByScene = <int, List<EmotionTag>>{};
     // Keep each IN query below SQLite's common 999-parameter limit.

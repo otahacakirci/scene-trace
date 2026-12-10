@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
@@ -7,10 +8,10 @@ import 'collections_screen.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'explore_screen.dart';
+import 'film_details_screen.dart';
 import 'log_scene_screen.dart';
 import 'profile_screen.dart';
 import 'scene_card.dart';
-import 'scene_details_screen.dart';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key, required this.repository});
@@ -29,10 +30,18 @@ class _JournalScreenState extends State<JournalScreen> {
     ('Profile', Icons.person_outline, Icons.person),
   ];
 
-  final _search = TextEditingController();
-  final _selectedTags = <int>{};
+  final _journalSearch = TextEditingController();
+  final _draftSearch = TextEditingController();
+  final _journalTags = <int>{};
+  final _draftTags = <int>{};
+  TextEditingController get _search =>
+      _showDrafts ? _draftSearch : _journalSearch;
+  Set<int> get _selectedTags => _showDrafts ? _draftTags : _journalTags;
+  String _requestedQuery = '';
+  Set<int> _requestedTags = const {};
   Timer? _debounce;
   int _selectedTab = 0;
+  bool _showDrafts = false;
   int _requestId = 0;
   bool _loading = true;
   String? _error;
@@ -50,20 +59,24 @@ class _JournalScreenState extends State<JournalScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _search.dispose();
+    _journalSearch.dispose();
+    _draftSearch.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
+    _debounce?.cancel();
     final requestId = ++_requestId;
+    _requestedQuery = _search.text.trim();
+    _requestedTags = Set.of(_selectedTags);
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final entries = await widget.repository.journal(
-        query: _search.text,
-        tagIds: _selectedTags,
+        query: _requestedQuery,
+        tagIds: _requestedTags,
         sort: _sort,
       );
       final tags = await widget.repository.tags();
@@ -95,16 +108,17 @@ class _JournalScreenState extends State<JournalScreen> {
     }
   }
 
-  Future<void> _openDetails(JournalScene entry) async {
+  Future<void> _openFilm(Film film) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => SceneDetailsScreen(
+        builder: (_) => FilmDetailsScreen(
           repository: widget.repository,
-          sceneId: entry.scene.id,
+          filmId: film.id,
+          drafts: _showDrafts,
         ),
       ),
     );
-    await _load();
+    if (mounted) await _load();
   }
 
   Future<void> _toggleFavourite(JournalScene entry) async {
@@ -121,6 +135,19 @@ class _JournalScreenState extends State<JournalScreen> {
         );
       }
     }
+  }
+
+  void _switchJournalView() {
+    _debounce?.cancel();
+    var needsLoad = false;
+    setState(() {
+      _showDrafts = !_showDrafts;
+      needsLoad =
+          _search.text.trim() != _requestedQuery ||
+          !setEquals(_selectedTags, _requestedTags);
+      if (needsLoad) _entries = [];
+    });
+    if (needsLoad) _load();
   }
 
   @override
@@ -147,6 +174,15 @@ class _JournalScreenState extends State<JournalScreen> {
                   ),
                 ],
               ),
+              actions: [
+                TextButton.icon(
+                  key: const Key('journal-drafts-toggle'),
+                  onPressed: _switchJournalView,
+                  icon: Icon(_showDrafts ? Icons.arrow_back : Icons.edit_note),
+                  label: Text(_showDrafts ? 'Journal' : 'Drafts'),
+                ),
+                const SizedBox(width: 8),
+              ],
             )
           : null,
       body: SafeArea(
@@ -171,7 +207,10 @@ class _JournalScreenState extends State<JournalScreen> {
         currentIndex: _selectedTab,
         onTap: (index) {
           if (index == _selectedTab) return;
-          setState(() => _selectedTab = index);
+          setState(() {
+            _selectedTab = index;
+            if (index != 0) _showDrafts = false;
+          });
           if (index == 0) _load();
         },
         type: BottomNavigationBarType.fixed,
@@ -209,23 +248,31 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
       );
     }
-    if (_entries.isEmpty &&
+    final visibleEntries = _entries
+        .where((item) => item.scene.isDraft == _showDrafts)
+        .toList();
+    final films = <int, List<JournalScene>>{};
+    for (final entry in visibleEntries) {
+      films.putIfAbsent(entry.film.id, () => []).add(entry);
+    }
+    if (!_showDrafts &&
+        _entries.isEmpty &&
         _search.text.isEmpty &&
         _selectedTags.isEmpty &&
         _counts.values.every((n) => n == 0)) {
       return _JournalEmptyState(onAddScene: _openLogScene);
     }
-    final drafts = _entries.where((item) => item.scene.isDraft).toList();
-    final published = _entries.where((item) => !item.scene.isDraft).toList();
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: TextField(
             controller: _search,
-            decoration: const InputDecoration(
-              hintText: 'Search your journal...',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: _showDrafts
+                  ? 'Search your drafts...'
+                  : 'Search your journal...',
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (_) {
               _debounce?.cancel();
@@ -275,7 +322,7 @@ class _JournalScreenState extends State<JournalScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${_entries.length} scene log${_entries.length == 1 ? '' : 's'}',
+                  '${visibleEntries.length} ${_showDrafts ? 'draft' : 'scene log'}${visibleEntries.length == 1 ? '' : 's'}',
                   style: const TextStyle(color: SceneColors.muted),
                 ),
               ),
@@ -294,10 +341,6 @@ class _JournalScreenState extends State<JournalScreen> {
                     value: JournalSort.film,
                     child: Text('Film name'),
                   ),
-                  PopupMenuItem(
-                    value: JournalSort.timecode,
-                    child: Text('Timecode'),
-                  ),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.all(8),
@@ -315,33 +358,50 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
         if (_loading) const LinearProgressIndicator(minHeight: 2),
         Expanded(
-          child: _entries.isEmpty
-              ? const Center(
-                  child: Text('No scenes match your search or filters.'),
+          child: visibleEntries.isEmpty
+              ? Center(
+                  child: Text(
+                    _search.text.isNotEmpty || _selectedTags.isNotEmpty
+                        ? 'No scenes match your search or filters.'
+                        : _showDrafts
+                        ? 'No drafts yet.'
+                        : 'No journal entries yet.',
+                  ),
                 )
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                     children: [
-                      if (drafts.isNotEmpty) ...[
-                        const _GroupTitle('Drafts'),
-                        for (final entry in drafts)
-                          SceneCard(
-                            entry: entry,
-                            onTap: () => _openDetails(entry),
-                            onFavorite: () => _toggleFavourite(entry),
-                          ),
-                      ],
-                      if (published.isNotEmpty) ...[
-                        const _GroupTitle('Journal'),
-                        for (final entry in published)
-                          SceneCard(
-                            entry: entry,
-                            onTap: () => _openDetails(entry),
-                            onFavorite: () => _toggleFavourite(entry),
-                          ),
-                      ],
+                      _GroupTitle(_showDrafts ? 'Drafts' : 'Journal'),
+                      for (final group in films.values)
+                        SceneCard(
+                          key: Key('journal-film-${group.first.film.id}'),
+                          entry: group.first,
+                          onTap: () => _openFilm(group.first.film),
+                          onFavorite: () => _toggleFavourite(group.first),
+                          footer: group.length > 1
+                              ? Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${group.length} ${_showDrafts ? 'drafts' : 'scenes'}',
+                                        style: const TextStyle(
+                                          color: SceneColors.amber,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(
+                                        Icons.chevron_right,
+                                        color: SceneColors.amber,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : null,
+                        ),
                     ],
                   ),
                 ),

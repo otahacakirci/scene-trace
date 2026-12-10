@@ -165,10 +165,12 @@ void main() {
     expect(find.text('Scene Details'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('View all').last);
-    await tester.tap(find.text('View all').last);
+    expect(find.text('DRAFTS'), findsNothing);
+    await tester.ensureVisible(find.text('View all'));
+    await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
-    expect(find.text('Scene 2'), findsOneWidget);
+    expect(find.text('Scene 1'), findsOneWidget);
+    expect(find.text('Scene 2'), findsNothing);
     expect(find.text('Scene Details'), findsNothing);
   });
 
