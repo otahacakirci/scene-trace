@@ -6,6 +6,7 @@ import 'cinematic_scene_image.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
 import 'data/seed_data.dart';
+import 'empty_state.dart';
 import 'film_details_screen.dart';
 
 enum ExploreSort { title, yearNewest, yearOldest }
@@ -124,21 +125,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       );
     }
     if (_films.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.movie_outlined,
-              size: 56,
-              color: SceneColors.amber,
-            ),
-            const SizedBox(height: 12),
-            const Text('No films in the catalog yet.'),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: _load, child: const Text('Retry')),
-          ],
-        ),
+      return EmptyState(
+        icon: Icons.movie_outlined,
+        title: 'No films in the catalog yet.',
+        actionLabel: 'Retry',
+        onAction: _load,
+        compact: true,
       );
     }
 
@@ -230,7 +222,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
         if (_loading) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: visible.isEmpty
-              ? const Center(child: Text('No films match your search.'))
+              ? const EmptyState(
+                  icon: Icons.search_off_outlined,
+                  title: 'No films match your search.',
+                  subtitle: 'Try searching for another title or director.',
+                  compact: true,
+                )
               : RefreshIndicator(
                   onRefresh: _load,
                   child: LayoutBuilder(
