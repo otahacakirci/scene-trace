@@ -21,6 +21,7 @@ void main() {
     await deleteDatabase(path);
     try {
       var db = await store.database;
+      await db.transaction(seedDemoData);
       var repo = SceneRepository(db);
       final films = await repo.films();
       final scenes = await repo.scenes();

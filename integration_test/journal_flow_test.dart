@@ -7,7 +7,6 @@ import 'package:scene_trace/src/cinematic_scene_image.dart';
 import 'package:scene_trace/src/data/models.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
-import 'package:scene_trace/src/data/seed_data.dart';
 import 'package:sqflite/sqflite.dart';
 
 void main() {
@@ -22,15 +21,10 @@ void main() {
       try {
         var db = await store.database;
         var repo = SceneRepository(db);
-        expect(await repo.journal(), hasLength(demoSceneCount));
-        expect(
-          (await repo.journal(query: 'fig')).first.film.title,
-          'Fight Club',
-        );
-        expect((await repo.journal(query: 'f')).first.film.title, 'Fight Club');
+        expect(await repo.journal(), isEmpty);
         await tester.pumpWidget(SceneTraceApp(repository: repo));
         await tester.pumpAndSettle();
-        expect(find.text('$demoSceneCount scene logs'), findsOneWidget);
+        expect(find.text('Your journal starts here'), findsOneWidget);
 
         final film = (await repo.films()).first;
         final tags = await repo.tags();
@@ -53,14 +47,8 @@ void main() {
               .any((entry) => entry.scene.id == id),
           isTrue,
         );
-        expect(
-          (await repo.journal(sort: JournalSort.film)),
-          hasLength(demoSceneCount + 1),
-        );
-        expect(
-          (await repo.journal(sort: JournalSort.timecode)),
-          hasLength(demoSceneCount + 1),
-        );
+        expect(await repo.journal(sort: JournalSort.film), hasLength(1));
+        expect(await repo.journal(sort: JournalSort.timecode), hasLength(1));
         expect((await repo.tagCounts())[first], greaterThan(0));
 
         await repo.setFavourite(id, true);
@@ -109,7 +97,7 @@ void main() {
           await repo.deleteScene(draftId);
           expect(await repo.sceneById(id), isNull);
           expect(await repo.sceneById(draftId), isNull);
-          expect(await repo.journal(), hasLength(demoSceneCount));
+          expect(await repo.journal(), isEmpty);
           expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
           await rootBundle.load(film.poster);
         } finally {
@@ -153,7 +141,7 @@ void main() {
         await tester.ensureVisible(save);
         await tester.tap(save);
         await tester.pumpAndSettle();
-        expect(find.text('${demoSceneCount + 1} scene logs'), findsOneWidget);
+        expect(find.text('1 scene log'), findsOneWidget);
         final created = (await repo.journal(query: 'created through the UI'))
             .single
             .scene;

@@ -5,6 +5,7 @@ import 'cinematic_scene_image.dart';
 import 'collection_name_dialog.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'empty_state.dart';
 import 'scene_card.dart';
 import 'scene_details_screen.dart';
 
@@ -258,11 +259,12 @@ class _CollectionDetailsScreenState extends State<CollectionDetailsScreen> {
                   ],
                   const SizedBox(height: 24),
                   if (_entries.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 64),
-                      child: Center(
-                        child: Text('No scenes in this collection yet.'),
-                      ),
+                    const EmptyState(
+                      icon: Icons.video_library_outlined,
+                      title: 'No scenes in this collection yet.',
+                      subtitle:
+                          'Add published scenes from your journal to build this collection.',
+                      compact: true,
                     ),
                   if (published.isNotEmpty) ...[
                     _SectionHeading('Scenes'),
@@ -319,6 +321,7 @@ class _CollectionScenePickerState extends State<_CollectionScenePicker> {
   final _search = TextEditingController();
   final _selected = <int>{};
   List<JournalScene> _available = [];
+  bool _hasPublishedScenes = false;
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -347,6 +350,7 @@ class _CollectionScenePickerState extends State<_CollectionScenePicker> {
       );
       if (!mounted) return;
       setState(() {
+        _hasPublishedScenes = entries.any((entry) => !entry.scene.isDraft);
         _available = entries
             .where(
               (entry) =>
@@ -434,16 +438,23 @@ class _CollectionScenePickerState extends State<_CollectionScenePicker> {
                       ),
                     )
                   : visible.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          _available.isEmpty
-                              ? 'All journal scenes are already here. Log a new scene to add more.'
-                              : 'No scenes match your search.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                  ? EmptyState(
+                      icon: _available.isNotEmpty
+                          ? Icons.search_off_outlined
+                          : _hasPublishedScenes
+                          ? Icons.check_circle_outline
+                          : Icons.movie_filter_outlined,
+                      title: _available.isNotEmpty
+                          ? 'No scenes match your search.'
+                          : _hasPublishedScenes
+                          ? 'All journal scenes are already here.'
+                          : 'No journal scenes yet.',
+                      subtitle: _available.isNotEmpty
+                          ? 'Try a different film, director, or synopsis.'
+                          : _hasPublishedScenes
+                          ? 'Log a new scene to add more.'
+                          : 'Log and publish a scene in Journal before adding it to a collection.',
+                      compact: true,
                     )
                   : ListView.builder(
                       itemCount: visible.length,

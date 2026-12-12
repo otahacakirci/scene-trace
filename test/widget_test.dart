@@ -228,6 +228,20 @@ void main() {
     expect(find.text('Choose a film first.'), findsOneWidget);
   });
 
+  testWidgets('Empty Drafts shows a dedicated empty state', (tester) async {
+    await tester.pumpWidget(SceneTraceApp(repository: EmptyStore()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('journal-drafts-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('No drafts yet.'), findsOneWidget);
+    expect(
+      find.text('Save an unfinished scene as a draft to pick it up later.'),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Log a scene'), findsOneWidget);
+  });
+
   testWidgets('Time adjustments clamp at zero', (tester) async {
     await tester.pumpWidget(SceneTraceApp(repository: EmptyStore()));
     await tester.pumpAndSettle();
