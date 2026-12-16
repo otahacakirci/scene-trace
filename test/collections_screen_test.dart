@@ -13,6 +13,7 @@ class CollectionStore extends Fake implements SceneStore {
   final links = <int, Set<int>>{};
   int nextCollectionId = 2;
   bool sceneExists = true;
+  bool draftExists = true;
   bool failOverviews = false;
 
   final film = const Film(
@@ -100,7 +101,7 @@ class CollectionStore extends Fake implements SceneStore {
     String query = '',
     Set<int> tagIds = const {},
     JournalSort sort = JournalSort.recent,
-  }) async => [if (sceneExists) entry, draftEntry];
+  }) async => [if (sceneExists) entry, if (draftExists) draftEntry];
 
   @override
   Future<List<JournalScene>> collectionScenes(int collectionId) async =>
@@ -299,5 +300,65 @@ void main() {
     await tester.pump();
     expect(find.text('Could not rename collection.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Empty Collections and empty scene picker show clear states', (
+    tester,
+  ) async {
+    final store = CollectionStore()
+      ..collectionNames.clear()
+      ..sceneExists = false
+      ..draftExists = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No collections yet.'), findsOneWidget);
+    await tester.tap(find.text('Create collection'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('collection-name')),
+      'First collection',
+    );
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('No scenes in this collection yet.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('add-collection-scenes')));
+    await tester.pumpAndSettle();
+    expect(find.text('No published scenes yet.'), findsOneWidget);
+    expect(
+      find.text(
+        'Log and publish a scene in Journal before adding it to a collection.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Scene picker shows empty state when journal only has drafts', (
+    tester,
+  ) async {
+    final store = CollectionStore()
+      ..sceneExists = false
+      ..draftExists = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('collection-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-collection-scenes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft scene'), findsNothing);
+    expect(find.text('No published scenes yet.'), findsOneWidget);
+    expect(
+      find.text(
+        'Log and publish a scene in Journal before adding it to a collection.',
+      ),
+      findsOneWidget,
+    );
   });
 }

@@ -4,6 +4,7 @@ import 'app_theme.dart';
 import 'compare/compare_select_screen.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'empty_state.dart';
 import 'explore_screen.dart';
 import 'log_scene_screen.dart';
 import 'scene_card.dart';
@@ -260,15 +261,17 @@ class _FilmDetailsScreenState extends State<FilmDetailsScreen> {
                   ),
                   const SizedBox(height: 24),
                   if (entries.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 48),
-                      child: Center(
-                        child: Text(
-                          widget.drafts
-                              ? 'No drafts for this film.'
-                              : 'No scenes logged for this film yet.',
-                        ),
-                      ),
+                    EmptyState(
+                      icon: widget.drafts
+                          ? Icons.edit_note_outlined
+                          : Icons.movie_filter_outlined,
+                      title: widget.drafts
+                          ? 'No drafts for this film.'
+                          : 'No scenes logged for this film yet.',
+                      subtitle: widget.drafts
+                          ? 'Draft scenes saved for this film will appear here.'
+                          : 'Tap above to log a memorable moment from this film.',
+                      compact: true,
                     ),
                   if (entries.isNotEmpty) ...[
                     Text(

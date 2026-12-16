@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../data/scene_repository.dart';
+import '../empty_state.dart';
 import '../explore_screen.dart' show FilmPoster;
 import 'compare_data.dart';
 import 'compare_engine.dart';
@@ -212,17 +213,17 @@ class _CompareSelectScreenState extends State<CompareSelectScreen> {
                     if (visible.isEmpty)
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              _mineOnly && mine == 0
-                                  ? 'Log a scene to compare your own feelings.'
-                                  : 'No matching films.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: SceneColors.muted),
-                            ),
-                          ),
+                        child: EmptyState(
+                          icon: _mineOnly && mine == 0
+                              ? Icons.compare_arrows
+                              : Icons.search_off_outlined,
+                          title: _mineOnly && mine == 0
+                              ? 'No personal scenes yet.'
+                              : 'No matching films.',
+                          subtitle: _mineOnly && mine == 0
+                              ? 'Log a scene to compare your own feelings.'
+                              : 'Try searching for another title or director.',
+                          compact: true,
                         ),
                       )
                     else

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'empty_state.dart';
 import 'scene_details_screen.dart';
 
 enum _ProfileSceneFilter { drafts, favorites }
@@ -445,7 +446,12 @@ class _ProfileSceneListState extends State<_ProfileSceneList> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.title)),
     body: _scenes.isEmpty
-        ? const Center(child: Text('No scenes here yet.'))
+        ? const EmptyState(
+            icon: Icons.movie_filter_outlined,
+            title: 'No scenes here yet.',
+            subtitle: 'Scenes you log or favorite will show up here.',
+            compact: true,
+          )
         : ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: _scenes.length,

@@ -6,6 +6,7 @@ import 'collection_details_screen.dart';
 import 'collection_name_dialog.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'empty_state.dart';
 
 class CollectionsScreen extends StatefulWidget {
   const CollectionsScreen({super.key, required this.repository});
@@ -125,25 +126,14 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
           ),
           const SizedBox(height: 20),
           if (_collections.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 60),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.video_library_outlined,
-                    size: 56,
-                    color: SceneColors.amber,
-                  ),
-                  SizedBox(height: 16),
-                  Text('No collections yet.'),
-                  SizedBox(height: 8),
-                  Text(
-                    'Create one to keep related scenes together.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: SceneColors.muted),
-                  ),
-                ],
-              ),
+            EmptyState(
+              icon: Icons.video_library_outlined,
+              title: 'No collections yet.',
+              subtitle: 'Create one to keep related scenes together.',
+              actionLabel: 'Create collection',
+              actionIcon: Icons.add,
+              onAction: _create,
+              compact: true,
             ),
           for (final item in _collections)
             Padding(

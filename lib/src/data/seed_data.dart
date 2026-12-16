@@ -509,9 +509,9 @@ Future<int> _idFor(DatabaseExecutor db, String table, String key) async {
 }
 
 /// Call inside a transaction (including sqflite's onCreate transaction).
-/// Stable seed keys and INSERT OR IGNORE preserve existing user and demo edits.
+/// Seeds only the film catalog and default emotion tags; fresh installs start
+/// with an empty journal and no sample collections.
 Future<void> seedDatabase(DatabaseExecutor db) async {
-  final filmIds = <String, int>{};
   for (final (key, title, director, year, runtime, format) in _films) {
     await db.insert('Film', {
       'seed_key': key,
@@ -522,15 +522,28 @@ Future<void> seedDatabase(DatabaseExecutor db) async {
       'format': format,
       'poster': seededPosterPath(key),
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
-    filmIds[key] = await _idFor(db, 'Film', key);
   }
 
-  final tagIds = <String, int>{};
   for (final name in _tags) {
     await db.insert('Tag', {
       'name': name,
       'is_custom': 0,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+}
+
+/// Inserts the bundled sample collections and scenes on demand.
+/// Not called during normal app startup; kept for legacy migration tests.
+Future<void> seedDemoData(DatabaseExecutor db) async {
+  await seedDatabase(db);
+
+  final filmIds = <String, int>{};
+  for (final (key, _, _, _, _, _) in _films) {
+    filmIds[key] = await _idFor(db, 'Film', key);
+  }
+
+  final tagIds = <String, int>{};
+  for (final name in _tags) {
     final rows = await db.query(
       'Tag',
       columns: ['id'],

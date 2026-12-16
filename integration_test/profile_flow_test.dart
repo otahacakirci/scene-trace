@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scene_trace/src/app_theme.dart';
 import 'package:scene_trace/src/data/scene_repository.dart';
 import 'package:scene_trace/src/data/scene_trace_database.dart';
-import 'package:scene_trace/src/data/seed_data.dart';
 import 'package:scene_trace/src/journal_screen.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -42,16 +41,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.scrollUntilVisible(
-        find.textContaining('sample scenes are available'),
-        250,
-      );
-      expect(
-        find.textContaining(
-          'Sample scenes and collections are excluded from your activity.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining('sample scene'), findsNothing);
+      expect(find.textContaining('sample collection'), findsNothing);
     } finally {
       await store.close();
       await deleteDatabase(path);
@@ -67,8 +58,7 @@ void main() {
       await deleteDatabase(path);
       try {
         final repo = SceneRepository(await store.database);
-        final seeded = await repo.journal();
-        expect(seeded.where((e) => e.scene.isDemo), hasLength(demoSceneCount));
+        expect(await repo.journal(), isEmpty);
         final filmId = await repo.addFilm(
           title: 'My Profile Film',
           director: 'Director',

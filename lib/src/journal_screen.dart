@@ -7,6 +7,7 @@ import 'app_theme.dart';
 import 'collections_screen.dart';
 import 'data/models.dart';
 import 'data/scene_repository.dart';
+import 'empty_state.dart';
 import 'explore_screen.dart';
 import 'film_details_screen.dart';
 import 'log_scene_screen.dart';
@@ -255,12 +256,28 @@ class _JournalScreenState extends State<JournalScreen> {
     for (final entry in visibleEntries) {
       films.putIfAbsent(entry.film.id, () => []).add(entry);
     }
-    if (!_showDrafts &&
-        _entries.isEmpty &&
+    if (visibleEntries.isEmpty &&
         _search.text.isEmpty &&
-        _selectedTags.isEmpty &&
-        _counts.values.every((n) => n == 0)) {
-      return _JournalEmptyState(onAddScene: _openLogScene);
+        _selectedTags.isEmpty) {
+      return _showDrafts
+          ? EmptyState(
+              icon: Icons.edit_note_outlined,
+              title: 'No drafts yet.',
+              subtitle:
+                  'Save an unfinished scene as a draft to pick it up later.',
+              actionLabel: 'Log a scene',
+              actionIcon: Icons.add,
+              onAction: _openLogScene,
+            )
+          : EmptyState(
+              icon: Icons.movie_filter_outlined,
+              title: 'Your journal starts here',
+              subtitle:
+                  'Keep the film moments that stay with you, one scene at a time.',
+              actionLabel: 'Log a scene',
+              actionIcon: Icons.add,
+              onAction: _openLogScene,
+            );
     }
     return Column(
       children: [
@@ -359,14 +376,12 @@ class _JournalScreenState extends State<JournalScreen> {
         if (_loading) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: visibleEntries.isEmpty
-              ? Center(
-                  child: Text(
-                    _search.text.isNotEmpty || _selectedTags.isNotEmpty
-                        ? 'No scenes match your search or filters.'
-                        : _showDrafts
-                        ? 'No drafts yet.'
-                        : 'No journal entries yet.',
-                  ),
+              ? const EmptyState(
+                  icon: Icons.search_off_outlined,
+                  title: 'No scenes match your search or filters.',
+                  subtitle:
+                      'Try a different keyword or clear your emotion filters.',
+                  compact: true,
                 )
               : RefreshIndicator(
                   onRefresh: _load,
@@ -421,46 +436,6 @@ class _GroupTitle extends StatelessWidget {
       title,
       style: Theme.of(context).textTheme.titleMedium
           ?.copyWith(color: SceneColors.amber, fontWeight: FontWeight.bold),
-    ),
-  );
-}
-
-class _JournalEmptyState extends StatelessWidget {
-  const _JournalEmptyState({required this.onAddScene});
-  final VoidCallback onAddScene;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.movie_filter_outlined,
-            size: 64,
-            color: SceneColors.amber,
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Your journal starts here',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Keep the film moments that stay with you, one scene at a time.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: SceneColors.muted),
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: onAddScene,
-            icon: const Icon(Icons.add),
-            label: const Text('Log a scene'),
-          ),
-        ],
-      ),
     ),
   );
 }

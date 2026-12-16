@@ -34,10 +34,10 @@ void main() {
       expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       expect(await repo.films(), hasLength(catalogFilms.length));
       expect(await repo.tags(), hasLength(15));
-      expect(await repo.scenes(), hasLength(demoSceneCount));
-      expect(await repo.collections(), hasLength(3));
-      expect(await db.query('SceneTag'), hasLength(demoSceneCount * 2));
-      expect(await db.query('CollectionScene'), hasLength(15));
+      expect(await repo.scenes(), isEmpty);
+      expect(await repo.collections(), isEmpty);
+      expect(await db.query('SceneTag'), isEmpty);
+      expect(await db.query('CollectionScene'), isEmpty);
 
       final tables = (await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'table'",
@@ -53,25 +53,6 @@ void main() {
           'CollectionScene',
         ]),
       );
-
-      final scenes = await repo.scenes();
-      expect(scenes.where((scene) => scene.isDemo), hasLength(demoSceneCount));
-      expect(scenes.where((scene) => scene.isFavourite), hasLength(4));
-      for (final scene in scenes) {
-        final tags = await repo.tagsForScene(scene.id);
-        expect(tags, hasLength(2));
-        expect(tags.first.id, scene.primaryTagId);
-        expect(
-          scene.imagePath,
-          demoScenesWithoutImage.contains(scene.seedKey)
-              ? isNull
-              : seededScenePath(scene.seedKey!),
-        );
-        expect(
-          scene.notes,
-          isNot(startsWith('Demo entry; timecode is illustrative. ')),
-        );
-      }
 
       await expectLater(
         db.insert('SceneTag', {'scene_id': 999999, 'tag_id': 999999}),
@@ -116,29 +97,20 @@ void main() {
       );
       final userCollectionId = await repo.addCollection('My Collection');
       await repo.addSceneToCollection(userCollectionId, userSceneId);
-      await db.update(
-        'Scene',
-        {'notes': 'Edited demo note'},
-        where: 'seed_key = ?',
-        whereArgs: ['messages'],
-      );
 
       await repo.reseed();
       await repo.reseed();
       expect(await repo.films(), hasLength(catalogFilms.length + 1));
       expect(await repo.tags(), hasLength(16));
+      expect(await repo.scenes(), hasLength(1));
+      expect(await repo.collections(), hasLength(1));
+      expect(await db.query('SceneTag'), hasLength(1));
+      expect(await db.query('CollectionScene'), hasLength(1));
+
+      // On-demand demo seeding can still be cleaned up without touching user data.
+      await db.transaction(seedDemoData);
       expect(await repo.scenes(), hasLength(demoSceneCount + 1));
       expect(await repo.collections(), hasLength(4));
-      expect(await db.query('SceneTag'), hasLength(demoSceneCount * 2 + 1));
-      expect(await db.query('CollectionScene'), hasLength(16));
-      expect(
-        (await db.query(
-          'Scene',
-          where: 'seed_key = ?',
-          whereArgs: ['messages'],
-        )).single['notes'],
-        'Edited demo note',
-      );
 
       await rootBundle.load(posterPlaceholder);
       await rootBundle.load(scenePlaceholder);
@@ -261,6 +233,7 @@ void main() {
       // Make a version 1 database: only the first 12 sample scenes, plus a
       // scene the user logged.
       var db = await store.database;
+      await db.transaction(seedDemoData);
       var repo = SceneRepository(db);
       for (final key in demoScenesWithoutImage) {
         final id =

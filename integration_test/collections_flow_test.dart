@@ -20,17 +20,21 @@ void main() {
     await deleteDatabase(path);
     try {
       final repo = SceneRepository(await store.database);
-      final initial = await repo.collectionOverviews();
-      expect(initial, hasLength(3));
-      expect(
-        initial.map((item) => item.sceneCount).reduce((a, b) => a + b),
-        15,
-      );
+      expect(await repo.collectionOverviews(), isEmpty);
 
       final collectionId = await repo.addCollection('Night shots');
-      final sceneId = (await repo.journal()).first.scene.id;
+      final filmId = (await repo.films()).first.id;
+      final tagId = (await repo.tags()).first.id;
+      final sceneId = await repo.addScene(
+        filmId: filmId,
+        timecode: '00:05:00',
+        synopsis: 'A published scene for a collection',
+        notes: '',
+        tagIds: {tagId},
+        primaryTagId: tagId,
+      );
       final draftId = await repo.addScene(
-        filmId: (await repo.films()).first.id,
+        filmId: filmId,
         timecode: '00:01:00',
         synopsis: 'A draft for a collection',
         notes: '',
@@ -70,7 +74,6 @@ void main() {
         isNull,
       );
 
-      final tagId = (await repo.tags()).first.id;
       await repo.updateScene(
         draftId,
         filmId: (await repo.sceneById(draftId))!.filmId,
@@ -103,7 +106,7 @@ void main() {
       await repo.deleteCollection(collectionId);
       expect(await repo.sceneById(draftId), isNotNull);
       expect(await repo.sceneById(sceneId), isNotNull);
-      expect(await repo.collectionOverviews(), hasLength(3));
+      expect(await repo.collectionOverviews(), isEmpty);
       expect(
         await (await store.database).rawQuery('PRAGMA foreign_key_check'),
         isEmpty,
@@ -125,7 +128,16 @@ void main() {
     try {
       final repo = SceneRepository(await store.database);
       final collectionId = await repo.addCollection('AAA QA action collection');
-      final sceneId = (await repo.journal()).first.scene.id;
+      final filmId = (await repo.films()).first.id;
+      final tagId = (await repo.tags()).first.id;
+      final sceneId = await repo.addScene(
+        filmId: filmId,
+        timecode: '00:02:00',
+        synopsis: 'QA collection scene',
+        notes: '',
+        tagIds: {tagId},
+        primaryTagId: tagId,
+      );
       await repo.addScenesToCollection(collectionId, {sceneId});
       await tester.pumpWidget(
         MaterialApp(
