@@ -448,7 +448,7 @@ class _CollectionScenePickerState extends State<_CollectionScenePicker> {
                           ? 'No scenes match your search.'
                           : _hasPublishedScenes
                           ? 'All journal scenes are already here.'
-                          : 'No journal scenes yet.',
+                          : 'No published scenes yet.',
                       subtitle: _available.isNotEmpty
                           ? 'Try a different film, director, or synopsis.'
                           : _hasPublishedScenes

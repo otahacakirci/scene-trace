@@ -1,6 +1,6 @@
-# Phase 03 seed data
+# Seed data
 
-The app ships with 20 film records, 15 emotions, 12 **demo** scenes, and three **demo** collections. No API or network request is made at runtime. Film metadata below was checked against the linked IMDb title and technical pages on 4 December 2026. `runtime` is in minutes. `format` stores a verified theatrical aspect ratio; it is null when one ratio was not established for this seed.
+Fresh installs seed the film catalog (starting with the 20 core films below and expanded by `catalog_films.dart`) and the 15 built-in emotions, and start with an empty **Journal** and **Collections** — no sample scenes or sample collections are inserted on new installs. Existing installs created by earlier versions keep any previously seeded demo scenes and demo collections intact across upgrades. No API or network request is made at runtime. Film metadata below was checked against the linked IMDb title and technical pages on 4 December 2026. `runtime` is in minutes. `format` stores a verified theatrical aspect ratio; it is null when one ratio was not established for this seed.
 
 | Film | Director | Year | Minutes | Format | Source |
 | --- | --- | ---: | ---: | --- | --- |
@@ -25,8 +25,10 @@ The app ships with 20 film records, 15 emotions, 12 **demo** scenes, and three *
 | The Green Mile | Frank Darabont | 1999 | 189 | 1.85:1 | [IMDb](https://www.imdb.com/title/tt0120689/technical/) |
 | Taxi Driver | Martin Scorsese | 1976 | 114 | 1.85:1 | [IMDb](https://www.imdb.com/title/tt0075314/technical/) |
 
-## Images and demo records
+## Images and legacy demo records
 
-The three PNG placeholders in `assets/images/` are original geometric graphics created for this project with local drawing code. The poster is 600 × 900 (2:3), the scene still is 1280 × 720 (16:9), and the square fallback is 512 × 512. All 20 films currently point to the same local poster placeholder. All 12 demo scenes point to the same local scene placeholder. No film poster or film still has been licensed or bundled. These paths are Flutter asset paths, not internet URLs or database BLOBs.
+The three PNG placeholders in `assets/images/` are original geometric graphics created for this project with local drawing code. The poster is 600 × 900 (2:3), the scene still is 1280 × 720 (16:9), and the square fallback is 512 × 512. These paths are Flutter asset paths, not internet URLs or database BLOBs.
 
-Demo timecodes are **illustrative**, not verified against a particular release or cut. Each demo scene has `is_demo = 1`, a stable `seed_key`, and a note that labels its timecode. Demo collections are marked the same way. User created rows use `is_demo = 0` and have no `seed_key`. Seed inserts ignore existing keys, so rerunning the seed does not duplicate or overwrite user rows. Sample rows can be removed through `SceneRepository.removeDemoData()`; the film catalog remains.
+New installs no longer seed demo scenes or demo collections (`seedDatabase` inserts only films and default emotion tags). Earlier versions seeded illustrative demo scenes and three demo collections (`seedDemoData`, kept for migration tests); upgrading an existing install preserves those sample records without deleting or overwriting them.
+
+Demo timecodes on legacy records are **illustrative**, not verified against a particular release or cut. Each legacy demo scene has `is_demo = 1` and a stable `seed_key`, and demo collections are marked the same way. User-created rows use `is_demo = 0` and have no `seed_key`. Seed inserts ignore existing keys, so rerunning the seed does not duplicate or overwrite user rows. Sample rows on existing installs can be removed through `SceneRepository.removeDemoData()`; user records and the film catalog remain.

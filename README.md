@@ -69,7 +69,7 @@ flowchart LR
   M --> C
 ```
 
-- **Source of truth per film.** If you have logged scenes for a film, its vector comes from your own tags (the primary emotion carries 60% of a scene's weight, the rest is shared by its secondary emotions). Otherwise it falls back to the film's reference profile. Your own scenes always take priority over the sample scenes that ship with the app.
+- **Source of truth per film.** If you have logged scenes for a film, its vector comes from your own tags (the primary emotion carries 60% of a scene's weight, the rest is shared by its secondary emotions). Otherwise it falls back to the film's reference profile. Fresh installs start with an empty Journal and Collections; on older installs that still have previously seeded sample scenes, your own scenes always take priority over them.
 - **One measure everywhere.** The same vector drives every card — "how alike", "what sets it apart", the outlier, similar-film suggestions — so the cards never contradict each other.
 - **Honest wording.** Text adapts to where the data came from: *your scenes*, *sample scenes*, or *reference profile*. With very few scenes the story says it is an early read.
 - **Story cards:** intro → how alike → shared emotions → film by film → most different → you vs everyone → make it yours → summary.
@@ -84,7 +84,7 @@ flowchart TD
   UI --> Engine["Compare engine<br/>pure Dart"]
   Engine --> Repo
   Repo --> DB[("SQLite (sqflite)<br/>on-device")]
-  Seed["Seed & migrations<br/>catalog · emotions · sample data"] --> DB
+  Seed["Seed & migrations<br/>catalog · emotions"] --> DB
 ```
 
 **Data model** — six tables with foreign keys and `CHECK` constraints enforced by SQLite:
@@ -98,7 +98,7 @@ flowchart TD
 | `Collection` | named scene collections |
 | `CollectionScene` | many-to-many collection ↔ scene |
 
-A non-draft scene must have a primary emotion, and that emotion must be one of its own tags — both rules live in the schema, not just in the UI. Schema upgrades run through versioned `onUpgrade` migrations, so existing installs keep their data when the catalog or sample content grows.
+A non-draft scene must have a primary emotion, and that emotion must be one of its own tags — both rules live in the schema, not just in the UI. Schema upgrades run through versioned `onUpgrade` migrations, so existing installs keep their data — including any previously seeded sample scenes and collections — when the catalog or schema grows.
 
 ```text
 lib/
@@ -138,7 +138,7 @@ flutter pub get
 flutter run
 ```
 
-The first launch creates the local database and loads the film catalog and emotion set. No configuration or API keys are needed.
+The first launch creates the local database and loads the film catalog and emotion set, starting with an empty **Journal** and **Collections** (no sample scenes or collections are added on new installs). Existing installs upgrading from earlier versions keep any previously seeded sample records intact. No configuration or API keys are needed.
 
 ## Team
 

@@ -13,6 +13,7 @@ class CollectionStore extends Fake implements SceneStore {
   final links = <int, Set<int>>{};
   int nextCollectionId = 2;
   bool sceneExists = true;
+  bool draftExists = true;
   bool failOverviews = false;
 
   final film = const Film(
@@ -100,7 +101,7 @@ class CollectionStore extends Fake implements SceneStore {
     String query = '',
     Set<int> tagIds = const {},
     JournalSort sort = JournalSort.recent,
-  }) async => [if (sceneExists) entry, draftEntry];
+  }) async => [if (sceneExists) entry, if (draftExists) draftEntry];
 
   @override
   Future<List<JournalScene>> collectionScenes(int collectionId) async =>
@@ -306,7 +307,8 @@ void main() {
   ) async {
     final store = CollectionStore()
       ..collectionNames.clear()
-      ..sceneExists = false;
+      ..sceneExists = false
+      ..draftExists = false;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: CollectionsScreen(repository: store)),
@@ -325,7 +327,33 @@ void main() {
     expect(find.text('No scenes in this collection yet.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('add-collection-scenes')));
     await tester.pumpAndSettle();
-    expect(find.text('No journal scenes yet.'), findsOneWidget);
+    expect(find.text('No published scenes yet.'), findsOneWidget);
+    expect(
+      find.text(
+        'Log and publish a scene in Journal before adding it to a collection.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Scene picker shows empty state when journal only has drafts', (
+    tester,
+  ) async {
+    final store = CollectionStore()
+      ..sceneExists = false
+      ..draftExists = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CollectionsScreen(repository: store)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('collection-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-collection-scenes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft scene'), findsNothing);
+    expect(find.text('No published scenes yet.'), findsOneWidget);
     expect(
       find.text(
         'Log and publish a scene in Journal before adding it to a collection.',
